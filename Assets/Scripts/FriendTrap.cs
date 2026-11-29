@@ -15,19 +15,22 @@ public class FriendTrap : MonoBehaviour
     private float age;
     private SpriteRenderer ring, core;
 
-    public static FriendTrap Place(Vector2 at)
+    private float size = 1f;            // grows with the alien's model (1 = Level 1 slime)
+
+    public static FriendTrap Place(Vector2 at, float alienSize = 1f)
     {
         if (Active != null) Destroy(Active.gameObject);
         GameObject go = new GameObject("Friend Trap");
         go.transform.position = at;
         Active = go.AddComponent<FriendTrap>();
+        Active.size = Mathf.Max(1f, alienSize);
         return Active;
     }
 
     void Start()
     {
         ring = MakeDisc("Reach", effectRadius * 2f, -1430);
-        core = MakeDisc("Trap", 0.7f, -1420);
+        core = MakeDisc("Trap", 0.7f * size, -1420);
     }
 
     SpriteRenderer MakeDisc(string name, float size, int order)

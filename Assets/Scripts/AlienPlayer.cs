@@ -128,6 +128,24 @@ public class AlienPlayer : MonoBehaviour
         else if (Stage > 1)
             transform.localScale = Vector3.one * (1f + 0.12f * (Stage - 1));
         normalSprite = sr != null ? sr.sprite : null;
+        MeasureBody();
+    }
+
+    // How big the alien is drawn, in tiles (the Level 1 slime is 1), and where the middle of the
+    // drawing is. Beams, the shield, the aim arrow and the other effects are sized from this,
+    // so they grow with each evolution's bigger model.
+    public float BodySize { get; private set; } = 1f;
+    public Vector2 BodyCenter => (Vector2)transform.position + bodyOffset * transform.localScale.y;
+    // Beams widen half as fast as the body so a big model doesn't bury itself in its own beam
+    float BeamScale => 1f + 0.5f * (BodySize - 1f);
+    private Vector2 bodyOffset;          // middle of the drawing from the feet pivot, before scaling
+
+    void MeasureBody()
+    {
+        if (sr == null || sr.sprite == null) return;
+        Bounds b = sr.sprite.bounds;
+        bodyOffset = b.center;
+        BodySize = Mathf.Max(1f, Mathf.Max(b.size.x, b.size.y) * transform.localScale.y);
     }
 
     // Put a skill on a key (by its UpgradePath id)
@@ -225,7 +243,7 @@ public class AlienPlayer : MonoBehaviour
         if (slot == 0) FireSmallBeam();
         else if (s.id == "wide_wave") FireWideWave();
         else if (s.id == "calm_hum") CalmHum();
-        else if (s.id == "friend_trap") FriendTrap.Place(transform.position);
+        else if (s.id == "friend_trap") FriendTrap.Place(transform.position, BodySize);
         else if (s.id == "long_beam") FireLongBeam();
         else if (s.id == "disguise") StartDisguise();
         else if (s.id == "psi_shield") RaiseShield();
@@ -235,12 +253,12 @@ public class AlienPlayer : MonoBehaviour
     public int FireLongBeam()
     {
         if (beamAudio != null) beamAudio.Play();
-        Vector2 origin = transform.position;
-        float range = beamRange * 2f;
-        BeamEffect.Spawn(origin, Facing, range, beamWidth, new Color(0.4f, 0.9f, 1f, 0.9f));
+        Vector2 origin = BodyCenter;
+        float range = beamRange * 2f, width = beamWidth * BeamScale;
+        BeamEffect.Spawn(origin, Facing, range, width, new Color(0.4f, 0.9f, 1f, 0.9f));
         int hits = 0;
         foreach (Civilian c in Civilian.All.ToArray())
-            if (c.CanBeBefriended && InLine(origin, Facing, range, beamWidth, c.transform.position)) { c.Hit(2 + PowerBonus); hits++; }
+            if (c.CanBeBefriended && InLine(origin, Facing, range, width, c.transform.position)) { c.Hit(2 + PowerBonus); hits++; }
         return hits;
     }
 
@@ -275,19 +293,21 @@ public class AlienPlayer : MonoBehaviour
         {
             GameObject b = new GameObject("Psi Shield");
             b.transform.SetParent(transform, false);
-            b.transform.localScale = Vector3.one * 1.5f / Mathf.Max(0.01f, transform.localScale.x);
             shieldBubble = b.AddComponent<SpriteRenderer>(); Glow.Unlit(shieldBubble);
             shieldBubble.sprite = TownLookout.CircleSprite();
             shieldBubble.sortingOrder = 29000;
         }
+        // A bubble around the whole drawing, centred on its middle (not the feet)
+        shieldBubble.transform.localPosition = bodyOffset;
+        shieldBubble.transform.localScale = Vector3.one * 1.5f * BodySize / Mathf.Max(0.01f, transform.localScale.x);
         shieldBubble.color = new Color(0.75f, 0.5f, 1f, 0.45f);
     }
 
     void Puff(Color c)
     {
         GameObject pulse = new GameObject("Puff");
-        pulse.transform.position = transform.position;
-        pulse.transform.localScale = Vector3.one * 1.6f;
+        pulse.transform.position = BodyCenter;
+        pulse.transform.localScale = Vector3.one * 1.6f * BodySize;
         SpriteRenderer p = pulse.AddComponent<SpriteRenderer>(); Glow.Unlit(p);
         p.sprite = TownLookout.CircleSprite();
         p.sortingOrder = 29000;
@@ -299,9 +319,10 @@ public class AlienPlayer : MonoBehaviour
     public Civilian FireSmallBeam()
     {
         if (beamAudio != null) beamAudio.Play();
-        Vector2 origin = transform.position;
-        BeamEffect.Spawn(origin, Facing, beamRange, beamWidth, new Color(0.45f, 1f, 0.55f, 0.85f));
-        Civilian hit = FirstInLine(origin, Facing, beamRange, beamWidth);
+        Vector2 origin = BodyCenter;
+        float width = beamWidth * BeamScale;
+        BeamEffect.Spawn(origin, Facing, beamRange, width, new Color(0.45f, 1f, 0.55f, 0.85f));
+        Civilian hit = FirstInLine(origin, Facing, beamRange, width);
         if (hit != null) hit.Hit(1 + PowerBonus);
         return hit;
     }
@@ -310,13 +331,14 @@ public class AlienPlayer : MonoBehaviour
     public int FireWideWave()
     {
         if (beamAudio != null) beamAudio.Play();
-        Vector2 origin = transform.position;
+        Vector2 origin = BodyCenter;
+        float width = beamWidth * BeamScale;
         int hits = 0;
         foreach (float angle in new[] { -20f, 0f, 20f })
         {
             Vector2 dir = Quaternion.Euler(0f, 0f, angle) * Facing;
-            BeamEffect.Spawn(origin, dir, beamRange, beamWidth * 0.6f, new Color(0.96f, 0.5f, 0.75f, 0.85f));
-            Civilian c = FirstInLine(origin, dir, beamRange, beamWidth * 0.7f);
+            BeamEffect.Spawn(origin, dir, beamRange, width * 0.6f, new Color(0.96f, 0.5f, 0.75f, 0.85f));
+            Civilian c = FirstInLine(origin, dir, beamRange, width * 0.7f);
             if (c != null) { c.Hit(1 + PowerBonus); hits++; }
         }
         return hits;
@@ -332,7 +354,7 @@ public class AlienPlayer : MonoBehaviour
             if (c.CanBeBefriended && Vector2.Distance(c.transform.position, transform.position) < radius) { c.CalmDown(seconds); calmed++; }
 
         GameObject pulse = new GameObject("Calm Hum");
-        pulse.transform.position = transform.position;
+        pulse.transform.position = BodyCenter;
         pulse.transform.localScale = Vector3.one * radius * 2f;
         SpriteRenderer p = pulse.AddComponent<SpriteRenderer>(); Glow.Unlit(p);
         p.sprite = TownLookout.CircleSprite();

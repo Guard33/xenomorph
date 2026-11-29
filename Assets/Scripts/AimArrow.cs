@@ -70,9 +70,12 @@ public class AimArrow : MonoBehaviour
     {
         float rad = angle * Mathf.Deg2Rad;
         Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-        float d = distance + Mathf.Sin(Time.time * 6f) * bob;
-        transform.position = (Vector2)player.transform.position + dir * d;
+        // Bigger alien models (later stages) push the arrow further out and draw it bigger
+        float size = player.BodySize;
+        float d = distance + 0.5f * (size - 1f) + Mathf.Sin(Time.time * 6f) * bob;
+        transform.position = player.BodyCenter + dir * d;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        transform.localScale = Vector3.one * (1f + 0.5f * (size - 1f));
     }
 
     static float Angle(Vector2 dir) { return Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg; }
