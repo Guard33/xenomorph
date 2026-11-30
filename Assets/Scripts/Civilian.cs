@@ -16,13 +16,14 @@ public class Civilian : MonoBehaviour
     public float alertRadius = 2.5f;
     public AudioClip friendshipNoise;  // played when befriended (Talia)
     public Sprite heartSprite;
+
+    public Sprite exclaimSprite;
     public bool holdsPosition;         // lookouts and police don't run away
     public int toughness = 1;          // beam hits needed to befriend (police: 3)
     public bool hidePips;              // the boss shows a health bar on the HUD instead
 
     public bool IsAlerted => alerted;
     public bool IsCalm => calm > 0f;
-    public bool IsLured => lureTimer > 0f;  // walking to / staring at a Lure Beacon
     public int TargetExit => exit;     // index into RoadNetwork.Exits
 
     const float RecheckEvery = 0.3f;   // seconds between "is the way still clear?" checks
@@ -38,13 +39,10 @@ public class Civilian : MonoBehaviour
     private int hits;
     private float hitFlash;
     private float calm;                // Calm Hum: seconds left of not panicking
-    private float lureTimer;           // Lure Beacon: seconds left of being entranced
-    private readonly List<Vector2> lurePath = new List<Vector2>();
-    private int lureStep;
-    static int lureSlot;               // spreads lured people round the orb
     private SpriteRenderer[] pips;     // hit points shown above tough people
     private Transform alien;
     private SpriteRenderer sr;
+    private GameObject exclaim;
 
     public bool CanBeBefriended => !gone;
 
@@ -68,27 +66,6 @@ public class Civilian : MonoBehaviour
 
         if (calm > 0f) calm -= Time.deltaTime;
 
-        if (lureTimer > 0f)
-        {
-            // Entranced: walk to the beacon and stare at it. No panicking meanwhile.
-            lureTimer -= Time.deltaTime;
-            if (lureStep < lurePath.Count)
-            {
-                MoveTowards(lurePath[lureStep], walkSpeed * 1.5f);
-                if (Vector2.Distance(transform.position, lurePath[lureStep]) < 0.05f) lureStep++;
-            }
-            if (sr != null && hitFlash <= 0f) sr.color = new Color(1f, 0.82f, 0.94f);
-            if (lureTimer <= 0f)
-            {
-                // The spell wears off: this is where they hang around now
-                home = transform.position;
-                target = home;
-                waitTimer = 0.5f;
-                if (sr != null) sr.color = Color.white;
-            }
-            else return;
-        }
-
         if (hitFlash > 0f)
         {
             hitFlash -= Time.deltaTime;
@@ -107,6 +84,17 @@ public class Civilian : MonoBehaviour
     public void Alert()
     {
         if (alerted || gone || holdsPosition || IsCalm) return;
+        if (exclaimSprite != null)
+        {
+            exclaim = new GameObject("Exclamation");
+            exclaim.transform.SetParent(transform, false);
+            exclaim.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+
+            SpriteRenderer ex = exclaim.AddComponent<SpriteRenderer>();
+            Glow.Unlit(ex);
+            ex.sprite = exclaimSprite;
+            ex.sortingOrder = 20000;
+        }
         alerted = true;
         PickRoute();
     }
@@ -118,44 +106,6 @@ public class Civilian : MonoBehaviour
         route.Clear();
         route.AddRange(r);
         recheck = RecheckEvery;
-    }
-
-    // Tractor Beam: pulled to a new spot. Make it their home so they don't walk back through walls.
-    public void Settle(Vector2 at)
-    {
-        if (gone) return;
-        transform.position = at;
-        PolicePatrol guard = GetComponent<PolicePatrol>();
-        if (guard != null) guard.Displaced();   // walk back to the route by a real path, not through walls
-        if (holdsPosition) return;
-        home = at;
-        target = at;
-        if (alerted) PickRoute();
-    }
-
-    // Lure Beacon: walk over to a point and stare at it for a while. False if they can't get there.
-    public bool Lure(Vector2 point, float seconds)
-    {
-        if (gone || holdsPosition || alerted || seconds <= 0f) return false;
-        // Stand in a ring round the orb so people don't pile on one spot
-        float angle = (lureSlot++ * 137.5f) * Mathf.Deg2Rad;
-        Vector2 spot = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.9f;
-        if (!RoadNetwork.Walkable(spot)) spot = point;
-        List<Vector2> path = RoadNetwork.RouteTo(transform.position, spot);
-        if (path.Count == 0 || path.Count > 14) return false;   // walled off, or too far round
-        path[path.Count - 1] = spot;
-        lurePath.Clear();
-        lurePath.AddRange(path);
-        lureStep = 0;
-        lureTimer = seconds;
-        calm = Mathf.Max(calm, seconds);   // entranced: they won't panic
-        return true;
-    }
-
-    // Something changed (Friend Army blocked an exit): runners pick their way again
-    public void RouteChanged()
-    {
-        if (alerted && !gone && exit >= 0) PickRoute();
     }
 
     // While running: if the alien now blocks our exit, switch to a clear one
@@ -181,6 +131,11 @@ public class Civilian : MonoBehaviour
         home = transform.position;
         target = home;
         waitTimer = 0.5f;
+        if (exclaim != null)
+        {
+            Destroy(exclaim);
+            exclaim = null;
+        }
     }
 
     // Everyone within radius of a point gets scared (used by the lookouts' alarm)
@@ -311,7 +266,6 @@ public class Civilian : MonoBehaviour
     {
         if (gone) return;
         gone = true;
-        if (sr != null && sr.sprite != null && GetComponent<GeneralBoss>() == null) FriendArmy.Friends.Add(sr.sprite);
         if (LevelManager.Instance != null) LevelManager.Instance.PersonBefriended();
         if (friendshipNoise != null) AudioSource.PlayClipAtPoint(friendshipNoise, Camera.main != null ? Camera.main.transform.position : transform.position, 0.35f);
         StartCoroutine(BeamUpToUfo());
