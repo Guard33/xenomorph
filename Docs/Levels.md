@@ -93,9 +93,9 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
 |---|---|
 | W A S D | move |
 | H | Small Beam: befriends the first person in front of the alien |
-| J | skill picked on the Evolve screen (Wide Wave, Calm Hum or Friend Trap) |
-| K | skill picked on the second Evolve screen (Long Beam, Disguise or Psi Shield) |
-| L | skill picked on the third Evolve screen (Tractor Beam or Friend Army) |
+| J | skill picked on the Evolve screen (Wide Wave, Calm Hum, Friend Trap or Lure Beacon) |
+| K | skill picked on the second Evolve screen (Long Beam, Disguise, Psi Shield or Blink) |
+| L | skill picked on the third Evolve screen (Tractor Beam, Friend Army or EMP Burst) |
 | M | show / hide the mini map |
 | R | restart the level |
 | Tab | controls page (every key and how to play); also on the start screen |

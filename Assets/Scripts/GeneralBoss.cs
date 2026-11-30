@@ -65,6 +65,12 @@ public class GeneralBoss : MonoBehaviour
 
     public float Health01 => (float)civ.HitsLeft / maxHits;
 
+    // EMP Burst: visor and rifle jammed, can't see or shoot for a while
+    private float jammed;
+    public bool IsJammed => jammed > 0f;
+    public void Jam(float seconds) { jammed = Mathf.Max(jammed, seconds); }
+
+
     void Update()
     {
         if (!civ.CanBeBefriended)
@@ -78,6 +84,16 @@ public class GeneralBoss : MonoBehaviour
             }
             return;
         }
+
+        if (jammed > 0f)
+        {
+            jammed -= Time.deltaTime;
+            cone.Visible = false;
+            mark.text = "?";
+            mark.color = new Color(0.5f, 0.9f, 1f);
+            return;
+        }
+        cone.Visible = true;
 
         // Phase changes: sound the base alarm
         int phase = Health01 > 0.67f ? 1 : Health01 > 0.34f ? 2 : 3;

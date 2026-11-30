@@ -22,6 +22,7 @@ public class Civilian : MonoBehaviour
 
     public bool IsAlerted => alerted;
     public bool IsCalm => calm > 0f;
+    public bool IsLured => lureTimer > 0f;  // walking to / staring at a Lure Beacon
     public int TargetExit => exit;     // index into RoadNetwork.Exits
 
     const float RecheckEvery = 0.3f;   // seconds between "is the way still clear?" checks
@@ -37,6 +38,10 @@ public class Civilian : MonoBehaviour
     private int hits;
     private float hitFlash;
     private float calm;                // Calm Hum: seconds left of not panicking
+    private float lureTimer;           // Lure Beacon: seconds left of being entranced
+    private readonly List<Vector2> lurePath = new List<Vector2>();
+    private int lureStep;
+    static int lureSlot;               // spreads lured people round the orb
     private SpriteRenderer[] pips;     // hit points shown above tough people
     private Transform alien;
     private SpriteRenderer sr;
@@ -62,6 +67,27 @@ public class Civilian : MonoBehaviour
         if (gone) return;
 
         if (calm > 0f) calm -= Time.deltaTime;
+
+        if (lureTimer > 0f)
+        {
+            // Entranced: walk to the beacon and stare at it. No panicking meanwhile.
+            lureTimer -= Time.deltaTime;
+            if (lureStep < lurePath.Count)
+            {
+                MoveTowards(lurePath[lureStep], walkSpeed * 1.5f);
+                if (Vector2.Distance(transform.position, lurePath[lureStep]) < 0.05f) lureStep++;
+            }
+            if (sr != null && hitFlash <= 0f) sr.color = new Color(1f, 0.82f, 0.94f);
+            if (lureTimer <= 0f)
+            {
+                // The spell wears off: this is where they hang around now
+                home = transform.position;
+                target = home;
+                waitTimer = 0.5f;
+                if (sr != null) sr.color = Color.white;
+            }
+            else return;
+        }
 
         if (hitFlash > 0f)
         {
@@ -105,6 +131,25 @@ public class Civilian : MonoBehaviour
         home = at;
         target = at;
         if (alerted) PickRoute();
+    }
+
+    // Lure Beacon: walk over to a point and stare at it for a while. False if they can't get there.
+    public bool Lure(Vector2 point, float seconds)
+    {
+        if (gone || holdsPosition || alerted || seconds <= 0f) return false;
+        // Stand in a ring round the orb so people don't pile on one spot
+        float angle = (lureSlot++ * 137.5f) * Mathf.Deg2Rad;
+        Vector2 spot = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.9f;
+        if (!RoadNetwork.Walkable(spot)) spot = point;
+        List<Vector2> path = RoadNetwork.RouteTo(transform.position, spot);
+        if (path.Count == 0 || path.Count > 14) return false;   // walled off, or too far round
+        path[path.Count - 1] = spot;
+        lurePath.Clear();
+        lurePath.AddRange(path);
+        lureStep = 0;
+        lureTimer = seconds;
+        calm = Mathf.Max(calm, seconds);   // entranced: they won't panic
+        return true;
     }
 
     // Something changed (Friend Army blocked an exit): runners pick their way again

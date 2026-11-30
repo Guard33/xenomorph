@@ -21,6 +21,12 @@ public class TownLookout : MonoBehaviour
 
     public static int AlarmsRung { get; private set; }
 
+    // EMP Burst: visor and rifle jammed, can't see or shoot for a while
+    private float jammed;
+    public bool IsJammed => jammed > 0f;
+    public void Jam(float seconds) { jammed = Mathf.Max(jammed, seconds); }
+
+
     private Civilian civ;
     private Transform alien;
     private float warning;
@@ -63,6 +69,15 @@ public class TownLookout : MonoBehaviour
             if (mark != null) mark.text = "";
             return;
         }
+        if (jammed > 0f)
+        {
+            jammed -= Time.deltaTime;
+            if (cone != null) cone.Visible = false;
+            mark.text = "?";
+            mark.color = new Color(0.5f, 0.9f, 1f);
+            return;
+        }
+        if (cone != null) cone.Visible = true;
         if (military) { SentryUpdate(); return; }
 
         if (cooldown > 0f) cooldown -= Time.deltaTime;

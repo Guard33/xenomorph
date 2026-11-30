@@ -174,16 +174,18 @@ public class MenuScreen : MonoBehaviour
         for (int t = 0; t < selected && t < UpgradePath.Tiers.Length; t++)
         {
             UpgradePath.Tier tier = UpgradePath.Tiers[t];
-            Hud.Text(new Rect(rx, y, rw, 24f * k), tier.key + " skill", 15, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleLeft);
+            Hud.Text(new Rect(0, y, W, 24f * k), tier.key + " skill", 15, new Color(1f, 0.9f, 0.5f));
             y += 30f * k;
             int n = tier.options.Length;
-            float ow = (rw - (n - 1) * 10f * k) / n, oh = 44f * k;
+            // Each choice is wide enough for its name; a row of 4 is wider than the stage list
+            float ow = Mathf.Max((rw - (n - 1) * 10f * k) / n, 160f * k), oh = 44f * k;
+            float rowW = n * ow + (n - 1) * 10f * k, ox = (W - rowW) / 2f;
             for (int o = 0; o < n; o++)
             {
-                Rect r = new Rect(rx + o * (ow + 10f * k), y, ow, oh);
+                Rect r = new Rect(ox + o * (ow + 10f * k), y, ow, oh);
                 bool on = picks[t] == o;
                 Hud.Panel(r, on ? new Color(0.62f, 0.3f, 0.6f, 0.95f) : Hud.Hover(r) ? new Color(0.3f, 0.22f, 0.32f, 0.95f) : new Color(0.18f, 0.14f, 0.2f, 0.95f));
-                Hud.Text(r, tier.options[o].name, 14, on ? Color.white : new Color(1f, 1f, 1f, 0.7f));
+                Hud.Text(r, tier.options[o].name, 13, on ? Color.white : new Color(1f, 1f, 1f, 0.7f));
                 if (Hud.Clicked(r)) picks[t] = o;
             }
             y += oh + 14f * k;

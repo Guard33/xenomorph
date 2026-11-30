@@ -38,12 +38,14 @@ public class UpgradeScreen : MonoBehaviour
         if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) Select(0);
         if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) Select(1);
         if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) Select(2);
+        if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) Select(3);
         if (kb.enterKey.wasPressedThisFrame) Confirm();
         if (kb.escapeKey.wasPressedThisFrame) LoadIfExists(menuScene);
 #else
         if (Input.GetKeyDown(KeyCode.Alpha1)) Select(0);
         if (Input.GetKeyDown(KeyCode.Alpha2)) Select(1);
         if (Input.GetKeyDown(KeyCode.Alpha3)) Select(2);
+        if (Input.GetKeyDown(KeyCode.Alpha4)) Select(3);
         if (Input.GetKeyDown(KeyCode.Return)) Confirm();
         if (Input.GetKeyDown(KeyCode.Escape)) LoadIfExists(menuScene);
 #endif
@@ -99,7 +101,7 @@ public class UpgradeScreen : MonoBehaviour
         if (!done)
             Hud.Text(new Rect(0, 126f * k, W, 20f * k), "Evolving also gives +1 max HP, a longer beam and more speed", 12, new Color(1f, 0.9f, 0.5f, 0.85f));
 
-        // Tree layout: start node, then one column per evolution (2 or 3 cards each)
+        // Tree layout: start node, then one column per evolution (2 to 4 cards each)
         float cardW = 300f * k, cardH = 112f * k, colGap = 70f * k, rowGap = 22f * k;
         float startW = 230f * k;
         float totalW = startW + UpgradePath.Tiers.Length * (cardW + colGap);
@@ -169,7 +171,7 @@ public class UpgradeScreen : MonoBehaviour
             if (Hud.Button(new Rect(W / 2f + 12f * k, by, bw, bh), "Menu", 18)) LoadIfExists(menuScene);
         }
         if (Hud.Button(new Rect(W / 2f - bw - 12f * k, by, bw, bh), "Reset path", 16)) { UpgradePath.Reset(); selected = -1; }
-        Hud.Text(new Rect(0, H - 30f * k, W, 16f * k), "1 / 2 / 3 = pick    Enter = evolve    Esc = menu", 10, new Color(1f, 1f, 1f, 0.45f));
+        Hud.Text(new Rect(0, H - 30f * k, W, 16f * k), "1 - 4 = pick    Enter = evolve    Esc = menu", 10, new Color(1f, 1f, 1f, 0.45f));
 
         if (evolvedFlash > 0f)
         {

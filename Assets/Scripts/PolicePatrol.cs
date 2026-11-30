@@ -44,6 +44,12 @@ public class PolicePatrol : MonoBehaviour
 
     public bool Hunting { get; private set; }
 
+    // EMP Burst: visor and rifle jammed, can't see or shoot for a while
+    private float jammed;
+    public bool IsJammed => jammed > 0f;
+    public void Jam(float seconds) { jammed = Mathf.Max(jammed, seconds); }
+
+
     // Pulled off the route (Tractor Beam): find the way back along the floor
     public void Displaced()
     {
@@ -84,6 +90,17 @@ public class PolicePatrol : MonoBehaviour
             Hunting = false;
             return;
         }
+
+        if (jammed > 0f)
+        {
+            jammed -= Time.deltaTime;
+            cone.Visible = false;
+            mark.text = "?";
+            mark.color = new Color(0.5f, 0.9f, 1f);
+            Hunting = false;
+            return;
+        }
+        cone.Visible = true;
 
         bool alarm = military && BaseAlarm.Active;
         bool sees = alien != null && !alien.IsDead && !AlienPlayer.Disguised && !civ.IsCalm && cone.Sees(alien.transform.position);
