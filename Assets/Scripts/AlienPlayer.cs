@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // W A S D move up, left, down, right. H J K L are the four skill slots.
 // Level 1 only has H (Small Beam). After Level 1 the player picks a J skill on the
 // Evolve screen (Wide Wave, Calm Hum or Friend Trap), after Level 2 a K skill
-// (Long Beam, Disguise or Psi Shield). L comes later.
+// (Long Beam, Disguise or Psi Shield), after Level 3 an L skill (Tractor Beam or Friend Army).
 // Every evolution also makes the alien stronger: +1 max HP, a longer beam and a bit more speed.
 // Stage sprites: put the frames for stage N in Assets/Resources/Alien/stageN/ and that level
 // uses them automatically (e.g. stage2 for Level 2). Until then the slime is drawn a little bigger.
@@ -89,6 +89,9 @@ public class AlienPlayer : MonoBehaviour
         string k = UpgradePath.PickedId(1);
         if (k == null && level >= 3) k = LevelInfo.Instance.defaultKSkill;
         if (k != null) SetSkill(2, k);
+        string l = UpgradePath.PickedId(2);
+        if (l == null && level >= 4) l = LevelInfo.Instance.defaultLSkill;
+        if (l != null) SetSkill(3, l);
 
         // Each level is one evolution stage further: the alien grows stronger
         Stage = Mathf.Max(1, level);
@@ -157,7 +160,8 @@ public class AlienPlayer : MonoBehaviour
         s.name = o != null ? o.name : id;
         s.unlocked = true;
         s.cooldown = id == "wide_wave" ? 1.2f : id == "calm_hum" ? 8f : id == "friend_trap" ? 6f
-                   : id == "long_beam" ? 1.5f : id == "disguise" ? 12f : id == "psi_shield" ? 20f : 1f;
+                   : id == "long_beam" ? 1.5f : id == "disguise" ? 12f : id == "psi_shield" ? 20f
+                   : id == "tractor_beam" ? 9f : id == "friend_army" ? 18f : 1f;
         s.timer = 0f;
     }
 
@@ -247,6 +251,88 @@ public class AlienPlayer : MonoBehaviour
         else if (s.id == "long_beam") FireLongBeam();
         else if (s.id == "disguise") StartDisguise();
         else if (s.id == "psi_shield") RaiseShield();
+        else if (s.id == "tractor_beam") TractorBeam();
+        else if (s.id == "friend_army") FriendArmy.Call(transform.position, normalSprite);
+    }
+
+    // L option: Tractor Beam (brain path) - everyone within 5 tiles is pulled in close to the alien,
+    // takes 1 hit and is too dizzy to run for 2 seconds. The mini boss is too heavy to pull.
+    public const float TractorRadius = 5f;
+    public int TractorBeam()
+    {
+        if (beamAudio != null) beamAudio.Play();
+        Vector2 centre = BodyCenter;
+        int pulled = 0;
+        foreach (Civilian c in Civilian.All.ToArray())
+        {
+            if (!c.CanBeBefriended || Vector2.Distance(c.transform.position, centre) > TractorRadius) continue;
+            if (!RoadNetwork.LineOfSight(centre, c.transform.position)) continue;   // not through walls
+            pulled++;
+            if (c.GetComponent<GeneralBoss>() == null) StartCoroutine(Pull(c));
+            else c.Hit(1 + PowerBonus);
+        }
+        // A big ring that shrinks onto the alien
+        GameObject ring = new GameObject("Tractor Beam");
+        ring.transform.position = centre;
+        SpriteRenderer p = ring.AddComponent<SpriteRenderer>(); Glow.Unlit(p);
+        p.sprite = TownLookout.CircleSprite();
+        p.sortingOrder = -1440;
+        StartCoroutine(Shrink(ring.transform, p));
+        if (LevelManager.Instance != null && pulled > 0) LevelManager.Instance.Flash("Tractor Beam! " + pulled + " pulled in", 1.2f);
+        return pulled;
+    }
+
+    System.Collections.IEnumerator Pull(Civilian c)
+    {
+        c.CalmDown(2f);   // too dizzy to run
+        Vector2 start = c.transform.position;
+        Vector2 dir = (Vector2)transform.position - start;
+        float stop = Mathf.Max(0f, dir.magnitude - (0.9f + 0.3f * BodySize));
+        Vector2 end = start + dir.normalized * stop;
+        // don't drag anyone into a wall or desk: stop at the last open tile on the way
+        Vector2 last = start;
+        for (float t = 0f; t <= stop; t += 0.25f)
+        {
+            Vector2 p = start + dir.normalized * t;
+            if (!RoadNetwork.Walkable(p)) break;
+            last = p;
+        }
+        if (RoadNetwork.Walkable(end)) last = end;
+        float time = 0f;
+        while (time < 0.35f && c != null && c.CanBeBefriended)
+        {
+            time += Time.deltaTime;
+            c.transform.position = Vector2.Lerp(start, last, Mathf.SmoothStep(0f, 1f, time / 0.35f));
+            yield return null;
+        }
+        if (c != null && c.CanBeBefriended)
+        {
+            c.Settle(last);
+            c.Hit(1 + PowerBonus);
+        }
+    }
+
+    System.Collections.IEnumerator Shrink(Transform ring, SpriteRenderer p)
+    {
+        float time = 0f;
+        while (time < 0.45f)
+        {
+            time += Time.deltaTime;
+            float k = time / 0.45f;
+            ring.localScale = Vector3.one * Mathf.Lerp(TractorRadius * 2f, 0.6f, k);
+            p.color = new Color(0.55f, 0.95f, 1f, 0.4f * (1f - k * 0.7f));
+            yield return null;
+        }
+        Destroy(ring.gameObject);
+    }
+
+    // Indoors, beams stop at walls and tall equipment
+    float Reach(Vector2 origin, Vector2 dir, float range)
+    {
+        if (!LevelMap.Current.Indoors) return range;
+        for (float t = 0.5f; t <= range; t += 0.2f)
+            if (RoadNetwork.BlocksSight(origin + dir * t)) return Mathf.Max(0.4f, t - 0.1f);
+        return range;
     }
 
     // K option: Long Beam (Danesh) - double range, goes through people and hits everyone in the line
@@ -254,8 +340,9 @@ public class AlienPlayer : MonoBehaviour
     {
         if (beamAudio != null) beamAudio.Play();
         Vector2 origin = BodyCenter;
-        float range = beamRange * 2f, width = beamWidth * BeamScale;
+        float width = beamWidth * BeamScale, range = Reach(origin, Facing, beamRange * 2f);
         BeamEffect.Spawn(origin, Facing, range, width, new Color(0.4f, 0.9f, 1f, 0.9f));
+        SecurityCamera.FryInLine(origin, Facing, range, width);
         int hits = 0;
         foreach (Civilian c in Civilian.All.ToArray())
             if (c.CanBeBefriended && InLine(origin, Facing, range, width, c.transform.position)) { c.Hit(2 + PowerBonus); hits++; }
@@ -320,9 +407,10 @@ public class AlienPlayer : MonoBehaviour
     {
         if (beamAudio != null) beamAudio.Play();
         Vector2 origin = BodyCenter;
-        float width = beamWidth * BeamScale;
-        BeamEffect.Spawn(origin, Facing, beamRange, width, new Color(0.45f, 1f, 0.55f, 0.85f));
-        Civilian hit = FirstInLine(origin, Facing, beamRange, width);
+        float width = beamWidth * BeamScale, range = Reach(origin, Facing, beamRange);
+        BeamEffect.Spawn(origin, Facing, range, width, new Color(0.45f, 1f, 0.55f, 0.85f));
+        SecurityCamera.FryInLine(origin, Facing, range, width);
+        Civilian hit = FirstInLine(origin, Facing, range, width);
         if (hit != null) hit.Hit(1 + PowerBonus);
         return hit;
     }
@@ -337,8 +425,10 @@ public class AlienPlayer : MonoBehaviour
         foreach (float angle in new[] { -20f, 0f, 20f })
         {
             Vector2 dir = Quaternion.Euler(0f, 0f, angle) * Facing;
-            BeamEffect.Spawn(origin, dir, beamRange, width * 0.6f, new Color(0.96f, 0.5f, 0.75f, 0.85f));
-            Civilian c = FirstInLine(origin, dir, beamRange, width * 0.7f);
+            float range = Reach(origin, dir, beamRange);
+            BeamEffect.Spawn(origin, dir, range, width * 0.6f, new Color(0.96f, 0.5f, 0.75f, 0.85f));
+            SecurityCamera.FryInLine(origin, dir, range, width * 0.6f);
+            Civilian c = FirstInLine(origin, dir, range, width * 0.7f);
             if (c != null) { c.Hit(1 + PowerBonus); hits++; }
         }
         return hits;

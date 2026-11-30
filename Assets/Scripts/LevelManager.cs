@@ -359,7 +359,7 @@ public class LevelManager : MonoBehaviour
         Rect r = new Rect((W - w) / 2f, (H - h) / 2f, w, h);
         Hud.Panel(r, PanelColor);
 
-        Hud.Text(new Rect(r.x, r.y + 22f * k, w, 36f * k), "Level complete!", 28, Green);
+        Hud.Text(new Rect(r.x, r.y + 22f * k, w, 36f * k), HasNextLevel ? "Level complete!" : "You beat the game!", 28, Green);
         DrawStars(r, k);
         Hud.Text(new Rect(r.x, r.y + 150f * k, w, 20f * k), LevelMap.Current.Name + " is brainwashed", 14, Color.white);
         Hud.Text(new Rect(r.x, r.y + 178f * k, w, 20f * k), "Friends " + friends + "   Escaped " + escaped, 15, Pink);

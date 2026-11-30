@@ -17,6 +17,7 @@ public class TownLookout : MonoBehaviour
     public bool military;              // an army sentry: vision cone, base alarm, tranquilliser darts
     public float sightRange = 6f;      // sentry cone length (tiles)
     public float fireInterval = 2.4f;
+    public bool hiTech;                // Level 4 lab security: stun rifle, faster scanning (set by the Level Builder)
 
     public static int AlarmsRung { get; private set; }
 
@@ -93,12 +94,13 @@ public class TownLookout : MonoBehaviour
             warning += Time.deltaTime;
             if (warning >= (alarm ? 0.3f : 0.7f))
             {
-                if (!BaseAlarm.Active) { AlarmsRung++; BaseAlarm.Raise(alien.position, "A sentry spotted the alien! BASE ALARM!"); if (gasp != null) gasp.Play(); }
+                if (!BaseAlarm.Active) { AlarmsRung++; BaseAlarm.Raise(alien.position, (hiTech ? "A security guard" : "A sentry") + " spotted the alien! BASE ALARM!"); if (gasp != null) gasp.Play(); }
                 else BaseAlarm.Spotted(alien.position);
                 fireTimer -= Time.deltaTime;
                 if (fireTimer <= 0f)
                 {
-                    Dart.Spawn(transform.position, to.normalized, 5f, "A sentry's tranquilliser dart knocked the alien out!");
+                    if (hiTech) Dart.Stun(transform.position, to.normalized, 7.5f, "A security guard's stun rifle knocked the alien out!");
+                    else Dart.Spawn(transform.position, to.normalized, 5f, "A sentry's tranquilliser dart knocked the alien out!");
                     fireTimer = fireInterval;
                 }
             }
@@ -109,11 +111,12 @@ public class TownLookout : MonoBehaviour
             fireTimer = Mathf.Max(fireTimer, 0.6f);
             // Scan: during the alarm, look toward where the alien was last seen
             if (alarm) cone.TurnTowards(VisionCone.AngleOf(BaseAlarm.LastKnown - (Vector2)transform.position) + Mathf.Sin(Time.time * 2f) * 50f, 150f);
-            else cone.facing += 35f * Time.deltaTime;
+            else cone.facing += (hiTech ? 55f : 35f) * Time.deltaTime;
         }
         mark.text = alarm ? "!!" : warning > 0f ? "!" : "";
         mark.color = alarm ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.85f, 0.2f);
-        cone.color = alarm || warning > 0f ? new Color(1f, 0.3f, 0.25f, 0.2f) : new Color(1f, 0.95f, 0.65f, 0.12f);
+        cone.color = alarm || warning > 0f ? new Color(1f, 0.3f, 0.25f, 0.2f)
+                   : hiTech ? new Color(0.55f, 0.9f, 1f, 0.13f) : new Color(1f, 0.95f, 0.65f, 0.12f);
     }
 
     public void RingAlarm()

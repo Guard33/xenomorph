@@ -29,6 +29,10 @@ public class MiniMap : MonoBehaviour
     static readonly Color Dirt = new Color32(140, 96, 50, 255);
     static readonly Color Vehicle = new Color32(70, 90, 60, 255);
     static readonly Color Fence = new Color32(40, 36, 44, 255);
+    static readonly Color LabFloor = new Color32(214, 220, 226, 255);
+    static readonly Color HallFloor = new Color32(150, 164, 180, 255);
+    static readonly Color Grate = new Color32(86, 94, 108, 255);
+    static readonly Color Wall = new Color32(40, 46, 60, 255);
 
     void Start()
     {
@@ -78,7 +82,8 @@ public class MiniMap : MonoBehaviour
             {
                 char g = map.Ground[row][x];
                 char p = map.Paths[row][x];
-                Color c = (g == '~' || g == '=') ? Water : g == 'c' ? Concrete : (g == 'd' || g == 's') ? Dirt : Grass;
+                Color c = (g == '~' || g == '=') ? Water : g == 'c' ? Concrete : (g == 'd' || g == 's') ? Dirt
+                        : g == 'w' ? LabFloor : g == 'g' ? HallFloor : g == 'k' ? Grate : Grass;
                 if (p == '#') c = Bridge;
                 else if (p != '.') c = Road;
                 Fill(x, row, 1, 1, c);
@@ -91,6 +96,7 @@ public class MiniMap : MonoBehaviour
             else if (o.kind == "tree") Fill(o.x, o.y, 1, 1, Tree);
             else if (o.kind == "vehicle") Fill(o.x, o.y, o.w, o.h, Vehicle);
             else if (o.kind == "fence") Fill(o.x, o.y, o.w, o.h, Fence);
+            else if (o.kind == "wall") Fill(o.x, o.y, o.w, o.h, Wall);
         }
 
         mapTexture.SetPixels(pixels);

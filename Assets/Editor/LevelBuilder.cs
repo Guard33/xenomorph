@@ -16,7 +16,7 @@ public static class LevelBuilder
     const string TemplateScene = "Assets/Scenes/SampleScene.unity";
 
     // Sprites placed on the map; looked up in this order
-    static readonly string[] PieceFolders = { "Assets/Art/Level1Pieces", "Assets/Art/Level2Pieces", "Assets/Art/Level3Pieces", "Assets/Art/Military", "Assets/Art/Modern" };
+    static readonly string[] PieceFolders = { "Assets/Art/Level1Pieces", "Assets/Art/Level2Pieces", "Assets/Art/Level3Pieces", "Assets/Art/Military", "Assets/Art/Modern", "Assets/Art/Level4Pieces" };
     static readonly string[] CenterPivot = { "grass", "water", "path_", "bridge", "folk_", "alien", "heart", "exit_marker", "ground_", "road_" };
 
     [MenuItem("Alien Game/Build Level 1")]
@@ -27,6 +27,9 @@ public static class LevelBuilder
 
     [MenuItem("Alien Game/Build Level 3")]
     public static void BuildLevel3() => BuildLevel(3);
+
+    [MenuItem("Alien Game/Build Level 4")]
+    public static void BuildLevel4() => BuildLevel(4);
 
     public static void BuildLevel(int level)
     {
@@ -141,7 +144,8 @@ public static class LevelBuilder
         if (!AssetDatabase.IsValidFolder("Assets/Tiles")) AssetDatabase.CreateFolder("Assets", "Tiles");
         if (!AssetDatabase.IsValidFolder(TileFolder)) AssetDatabase.CreateFolder("Assets/Tiles", "Level1");
 
-        List<string> names = new List<string> { "grass", "grass_tuft", "water", "water_wave", "bridge", "ground_concrete", "ground_dirt", "ground_dirt_speckled" };
+        List<string> names = new List<string> { "grass", "grass_tuft", "water", "water_wave", "bridge", "ground_concrete", "ground_dirt", "ground_dirt_speckled",
+                                                "ground_lab", "ground_hall", "ground_grate" };
         for (int m = 0; m < 16; m++) { names.Add("path_" + m.ToString("00")); names.Add("road_" + m.ToString("00")); }
 
         Dictionary<string, TileBase> tiles = new Dictionary<string, TileBase>();
@@ -219,7 +223,8 @@ public static class LevelBuilder
         foreach (Obj o in map.Objects)
         {
             string groupName = o.kind == "building" ? "Buildings" : o.kind == "field" ? "Fields" : o.kind == "tree" ? "Trees"
-                             : o.kind == "deco" ? "Decorations" : o.kind == "vehicle" ? "Vehicles" : o.kind == "fence" ? "Fences" : o.kind == "lamp" ? "Lamps" : "UFO";
+                             : o.kind == "deco" ? "Decorations" : o.kind == "vehicle" ? (map.Indoors ? "Equipment" : "Vehicles") : o.kind == "fence" ? (map.Indoors ? "Furniture" : "Fences")
+                             : o.kind == "lamp" ? "Lamps" : o.kind == "wall" ? "Walls" : o.kind == "camera" ? "Security Cameras" : "UFO";
             GameObject go = new GameObject(o.sprite, typeof(SpriteRenderer));
             go.transform.SetParent(Group(groupName));
             float bottom = H - (o.y + o.h);
@@ -235,7 +240,21 @@ public static class LevelBuilder
             }
             sr.sortingOrder = o.kind == "field" ? -1500 : (o.kind == "deco" || o.sprite == "fountain_square") ? -1400 : Mathf.RoundToInt(-bottom * 10f);
 
-            if (o.kind == "building" || o.kind == "vehicle" || o.kind == "fence")
+            if (o.kind == "wall")
+            {
+                // A whole tile: walls join up with no gaps to squeeze through
+                BoxCollider2D box = go.AddComponent<BoxCollider2D>();
+                box.offset = new Vector2(0.5f, 0.5f);
+                box.size = Vector2.one;
+            }
+            else if (o.kind == "camera")
+            {
+                // Security camera on the wall above this tile: sweeps the room, calls a lockdown
+                SecurityCamera secCam = go.AddComponent<SecurityCamera>();
+                secCam.facing = o.sprite.EndsWith("_left") ? 180f : o.sprite.EndsWith("_right") ? 0f : -90f;
+                sr.sortingOrder = Mathf.RoundToInt(-(bottom + 1f) * 10f) + 5;   // in front of the wall it hangs on
+            }
+            else if (o.kind == "building" || o.kind == "vehicle" || o.kind == "fence")
             {
                 BoxCollider2D box = go.AddComponent<BoxCollider2D>();
                 if (o.sprite == "fountain_square")
@@ -331,7 +350,7 @@ public static class LevelBuilder
         body.radius = 0.3f;
         body.offset = new Vector2(0f, -0.2f);
         AlienPlayer ap = alien.AddComponent<AlienPlayer>();
-        ap.disguiseSprite = Piece("folk_trooper");
+        ap.disguiseSprite = Piece(map.Indoors ? "folk_scientist" : "folk_trooper");   // look like one of the people here
         ap.beamAudio = Sound(alien, "freesound_beam.wav", false, 0.3f);
         ap.walkingAudio = Sound(alien, "freesound_community-walking-on-the-muddy-road-29586.mp3", true, 0.2f);
         alien.AddComponent<SortByY>();
@@ -344,9 +363,10 @@ public static class LevelBuilder
         int i = 1;
         foreach (Civ c in map.Civilians)
         {
-            bool trooper = c.sprite.StartsWith("folk_trooper");
-            string label = c.boss ? "Boss " : c.IsPolice ? (trooper ? "Soldier " : "Police ")
-                         : c.lookout ? (trooper ? "Sentry " : "Lookout ") : "Civilian ";
+            bool hiTech = c.sprite.StartsWith("folk_secguard");          // Level 4 lab security
+            bool trooper = c.sprite.StartsWith("folk_trooper") || hiTech;
+            string label = c.boss ? "Boss " : c.IsPolice ? (hiTech ? "Security Patrol " : trooper ? "Soldier " : "Police ")
+                         : c.lookout ? (hiTech ? "Security Guard " : trooper ? "Sentry " : "Lookout ") : "Civilian ";
             GameObject civ = new GameObject(label + i++ + " (" + c.sprite.Substring(5) + ")", typeof(SpriteRenderer));
             civ.transform.SetParent(people);
             civ.transform.position = RoadNetwork.TileCenter(new Vector2Int(c.x, c.y));
@@ -359,6 +379,13 @@ public static class LevelBuilder
                 script.holdsPosition = true;
                 TownLookout look = civ.AddComponent<TownLookout>();
                 look.military = trooper;   // army sentry: vision cone, base alarm, darts
+                if (hiTech)
+                {
+                    // State-of-the-art gear: long-range visor, quick stun rifle
+                    look.hiTech = true;
+                    look.sightRange = 7.5f;
+                    look.fireInterval = 1.6f;
+                }
                 look.alarm = Sound(civ, "freesound_alarm 1.wav", false, 0.35f);
                 look.gasp = Sound(civ, "freesound_community-gasp-7063.mp3", false, 0.4f);
             }
@@ -369,6 +396,17 @@ public static class LevelBuilder
                 PolicePatrol pp = civ.AddComponent<PolicePatrol>();
                 pp.patrol = c.patrol;
                 pp.military = trooper;     // soldier: tranquilliser rifle, base alarm
+                if (hiTech)
+                {
+                    // Armoured (4 hits), long-range visor, stun rifle that fires fast, quick on their feet
+                    pp.hiTech = true;
+                    script.toughness = 4;
+                    pp.sightRange = 7f;
+                    pp.sightHalfAngle = 40f;
+                    pp.fireInterval = 1.3f;
+                    pp.walkSpeed = 1.6f;
+                    pp.runSpeed = 3.2f;
+                }
             }
             if (c.boss)
             {
@@ -376,7 +414,17 @@ public static class LevelBuilder
                 script.holdsPosition = true;
                 script.toughness = 12;
                 civ.transform.localScale = Vector3.one * 2f;
-                civ.AddComponent<GeneralBoss>().patrol = c.patrol;
+                GeneralBoss gb = civ.AddComponent<GeneralBoss>();
+                gb.patrol = c.patrol;
+                if (c.sprite == "folk_chief")
+                {
+                    // Level 4: the Security Chief in a powered exosuit - 16 hits, sees further, stun cannon
+                    gb.title = "The Security Chief";
+                    gb.hiTech = true;
+                    gb.sightRadius = 8.5f;
+                    gb.walkSpeed = 1.3f;
+                    script.toughness = 16;
+                }
             }
             if (c.toughness > 0) script.toughness = c.toughness;
             civ.AddComponent<SortByY>();
@@ -389,7 +437,7 @@ public static class LevelBuilder
         lm.alienCanDie = map.AlienCanDie;
         // Army levels: one alarm for the whole base
         bool army = false;
-        foreach (Civ c in map.Civilians) if (c.sprite.StartsWith("folk_trooper")) army = true;
+        foreach (Civ c in map.Civilians) if (c.sprite.StartsWith("folk_trooper") || c.sprite.StartsWith("folk_secguard")) army = true;
         if (army) lm.gameObject.AddComponent<BaseAlarm>().siren = Sound(lm.gameObject, "freesound_alarm 1.wav", false, 0.35f);
         new GameObject("Tutorial Guide").AddComponent<TutorialGuide>().level = level;
         new GameObject("Mini Map").AddComponent<MiniMap>();
@@ -400,7 +448,7 @@ public static class LevelBuilder
         {
             cam.orthographic = true;
             cam.orthographicSize = 7f;
-            cam.backgroundColor = map.Night ? new Color(0.04f, 0.06f, 0.1f) : new Color(0.16f, 0.27f, 0.12f);
+            cam.backgroundColor = map.Indoors ? new Color(0.1f, 0.11f, 0.14f) : map.Night ? new Color(0.04f, 0.06f, 0.1f) : new Color(0.16f, 0.27f, 0.12f);
             cam.transform.position = new Vector3(alien.transform.position.x, alien.transform.position.y, -10f);
             CameraFollow follow = cam.GetComponent<CameraFollow>();
             if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
@@ -490,7 +538,8 @@ public static class LevelBuilder
                 char g = map.Ground[row][x];
                 char p = map.Paths[row][x];
                 string gName = g == ',' ? "grass_tuft" : g == '~' ? "water" : g == '=' ? "water_wave"
-                             : g == 'c' ? "ground_concrete" : g == 'd' ? "ground_dirt" : g == 's' ? "ground_dirt_speckled" : "grass";
+                             : g == 'c' ? "ground_concrete" : g == 'd' ? "ground_dirt" : g == 's' ? "ground_dirt_speckled"
+                             : g == 'w' ? "ground_lab" : g == 'g' ? "ground_hall" : g == 'k' ? "ground_grate" : "grass";
                 ground.SetTile(cell, tiles[gName]);
                 if (p == '#') paths.SetTile(cell, tiles["bridge"]);
                 else if (p != '.') paths.SetTile(cell, tiles[map.RoadTiles + System.Convert.ToInt32(p.ToString(), 16).ToString("00")]);

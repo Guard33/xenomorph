@@ -34,6 +34,11 @@ Art/Modern:
   townsfolk (watchman, councillor, lineman, gardener), gravestone, flagpole, barrier, helipad;
   plus the General in Level3Pieces. Drawn by Tools/make_modern_art.py in the same style as the town folk.
 
+Art/Level4Pieces:
+  Maple Ridge Labs (Level 4): lab floors, walls and doors, lab furniture and equipment, security
+  cameras, scientists, lab staff, armoured security and the Security Chief's exosuit.
+  Drawn by Tools/make_level4_art.py in the same style.
+
 Art/Alien:
   alien_idle_0/1 - green slime alien (2-frame idle bounce). Found by Talia.
 

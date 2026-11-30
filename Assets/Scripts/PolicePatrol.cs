@@ -21,6 +21,7 @@ public class PolicePatrol : MonoBehaviour
     public float warningTime = 0.9f;
     public float whistleCooldown = 6f;
     public float fireInterval = 2f;
+    public bool hiTech;                // Level 4 lab security: armour, long-range visor, stun rifle (set by the Level Builder)
 
     public static int WhistlesBlown { get; private set; }
     public static int DartsFired { get; private set; }
@@ -42,6 +43,13 @@ public class PolicePatrol : MonoBehaviour
     private bool returning;
 
     public bool Hunting { get; private set; }
+
+    // Pulled off the route (Tractor Beam): find the way back along the floor
+    public void Displaced()
+    {
+        returning = true;
+        path = null;
+    }
 
     void Awake()
     {
@@ -91,7 +99,7 @@ public class PolicePatrol : MonoBehaviour
             {
                 if (military)
                 {
-                    if (!BaseAlarm.Active) BaseAlarm.Raise(alien.transform.position, "A soldier spotted the alien! BASE ALARM!");
+                    if (!BaseAlarm.Active) BaseAlarm.Raise(alien.transform.position, (hiTech ? "A security guard" : "A soldier") + " spotted the alien! BASE ALARM!");
                     else BaseAlarm.Spotted(alien.transform.position);
                     fireTimer -= Time.deltaTime;
                     if (fireTimer <= 0f) { Fire(to); fireTimer = fireInterval; }
@@ -113,12 +121,14 @@ public class PolicePatrol : MonoBehaviour
         mark.text = red ? "!!" : warning > 0f ? "!" : "";
         mark.color = red ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.85f, 0.3f);
         cone.color = red || warning > 0f ? new Color(1f, 0.3f, 0.25f, 0.2f)
+                   : hiTech ? new Color(0.55f, 0.9f, 1f, 0.13f)
                    : military ? new Color(1f, 0.95f, 0.65f, 0.12f) : new Color(0.45f, 0.7f, 1f, 0.12f);
     }
 
     void Fire(Vector2 to)
     {
-        Dart.Spawn(transform.position, to.normalized, 5f, "A soldier's tranquilliser dart knocked the alien out!");
+        if (hiTech) Dart.Stun(transform.position, to.normalized, 7.5f, "A security guard's stun rifle knocked the alien out!");
+        else Dart.Spawn(transform.position, to.normalized, 5f, "A soldier's tranquilliser dart knocked the alien out!");
         DartsFired++;
     }
 

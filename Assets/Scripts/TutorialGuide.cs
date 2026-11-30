@@ -26,7 +26,7 @@ public class TutorialGuide : MonoBehaviour
     {
         if (level >= 2) step = Step.Intro;
         alien = FindFirstObjectByType<AlienPlayer>();
-        newSkill = level >= 3 ? 2 : 1;   // the skill this level's evolution unlocked (J or K)
+        newSkill = level >= 4 ? 3 : level >= 3 ? 2 : 1;   // the skill this level's evolution unlocked (J, K or L)
         lookouts = FindObjectsByType<TownLookout>(FindObjectsSortMode.None);
     }
 
@@ -126,9 +126,11 @@ public class TutorialGuide : MonoBehaviour
             case Step.Help: return "Press  Tab  any time to see all the controls";
             case Step.Pause: return "Press  Esc  to pause, change settings or quit";
             case Step.Help2: return "Tab  shows the controls.  Esc  pauses";
-            case Step.Intro: return level >= 3 ? "Fort Maple Command. The General is waiting" : "Fort Maple. The army is on alert tonight";
+            case Step.Intro: return level >= 4 ? "Maple Ridge Labs. Security here has state-of-the-art gear"
+                                 : level >= 3 ? "Fort Maple Command. The General is waiting" : "Fort Maple. The army is on alert tonight";
             case Step.NewSkill: return "New skill: press  " + alien.skills[newSkill].key + "  for " + alien.skills[newSkill].name;
-            case Step.Police: return level >= 3 ? "Searchlights and guards raise the base alarm. The General shoots too!" : "Soldiers see inside their light cones and shoot tranquilliser darts!";
+            case Step.Police: return level >= 4 ? "Cameras and armoured guards call a LOCKDOWN. Beam a camera to fry it!"
+                                 : level >= 3 ? "Searchlights and guards raise the base alarm. The General shoots too!" : "Soldiers see inside their light cones and shoot tranquilliser darts!";
             case Step.Goal2: return "Befriend " + LevelManager.Instance.friendsNeeded + " people to evolve";
         }
         return null;
