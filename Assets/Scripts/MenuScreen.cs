@@ -45,6 +45,13 @@ public class MenuScreen : MonoBehaviour
 
     static bool Playable(Stage s) => !string.IsNullOrEmpty(s.scene) && Application.CanStreamedLevelBeLoaded(s.scene);
 
+    // When the game starts up, Talia's intro cutscene plays before the start screen (once per launch)
+    void Start()
+    {
+        if (kind == Kind.Start && !CutScene.Played && Application.CanStreamedLevelBeLoaded("CutScene"))
+            SceneManager.LoadScene("CutScene");
+    }
+
     void Update()
     {
 #if ENABLE_INPUT_SYSTEM
