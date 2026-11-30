@@ -28,9 +28,26 @@ public class CutScene : MonoBehaviour
 
     private Coroutine animationCoroutine;
 
+    // The intro plays once each time the game is started up (the Start screen sends you here first)
+    public static bool Played { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetPlayed() { Played = false; }
+
+    // Skip button in the top-right corner (screen rect, set while drawing)
+    private Rect skipRect;
+
     void Start()
     {
+        Played = true;
         UpdateCutScene();
+    }
+
+    public void Skip()
+    {
+        if (isFading) return;
+        if (animationCoroutine != null) StopCoroutine(animationCoroutine);
+        StartCoroutine(FadeOut());
     }
 
     void Update()
@@ -40,8 +57,20 @@ public class CutScene : MonoBehaviour
             return;
         }
 
-        if (Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame)
+        Keyboard kb = Keyboard.current;
+        if (kb != null && kb.escapeKey.wasPressedThisFrame) { Skip(); return; }
+
+        // A click on the Skip button is handled by the button, not as "next line"
+        bool clickedSkip = false;
+        if (Mouse.current != null)
+        {
+            Vector2 m = Mouse.current.position.ReadValue();
+            clickedSkip = skipRect.Contains(new Vector2(m.x, Screen.height - m.y));
+        }
+
+        bool next = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !clickedSkip)
+                    || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame));
+        if (next)
         {
             currentIndex++;
 
@@ -156,6 +185,18 @@ public class CutScene : MonoBehaviour
                 TextAnchor.MiddleCenter
             );
         }
+        // Skip button: same pixel-art button as the menus, top-right corner
+        if (!isFading)
+        {
+            Hud.Use(GameSettings.UiPart.Menus);
+            float k = Hud.Scale;
+            float bw = 150f * k, bh = 46f * k, m = 20f * k;
+            skipRect = new Rect(Screen.width - bw - m, m, bw, bh);
+            if (Hud.Button(skipRect, "Skip", 18)) Skip();
+            Hud.Text(new Rect(skipRect.x - 40f * k, skipRect.yMax + 4f * k, skipRect.width + 40f * k, 20f * k),
+                     "Esc", 12, new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleRight);
+        }
+
         if (isFading)
         {
             float alpha = Mathf.Clamp01(fadeTimer / fadeDuration);
