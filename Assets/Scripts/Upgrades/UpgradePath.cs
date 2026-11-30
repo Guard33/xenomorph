@@ -42,6 +42,7 @@ public static class UpgradePath
                 new Option { id = "wide_wave", name = "Wide Wave", line1 = "Wave spreads", line2 = "hits 3 people", icon = "wide_wave", brainPath = true },
                 new Option { id = "calm_hum", name = "Calm Hum", line1 = "People near you", line2 = "stop panicking", icon = "calm_hum", brainPath = false },
                 new Option { id = "friend_trap", name = "Friend Trap", line1 = "2 hits to all", line2 = "who walk near", icon = "friend_trap", brainPath = false },
+                new Option { id = "lure_beacon", name = "Lure Beacon", line1 = "Orb draws people", line2 = "in, they stay calm", icon = "lure_beacon", brainPath = true },
             },
         },
         new Tier
@@ -52,6 +53,7 @@ public static class UpgradePath
                 new Option { id = "long_beam", name = "Long Beam", line1 = "2 hits, 2x range", line2 = "through people", icon = "long_beam", brainPath = true },
                 new Option { id = "disguise", name = "Disguise", line1 = "Look human", line2 = "for 5 seconds", icon = "disguise", brainPath = false },
                 new Option { id = "psi_shield", name = "Psi Shield", line1 = "10 s: no damage,", line2 = "+1 to all skills", icon = "psi_shield", brainPath = true },
+                new Option { id = "blink", name = "Blink", line1 = "Teleport 4 tiles", line2 = "dodge darts", icon = "blink", brainPath = false },
             },
         },
         new Tier
@@ -61,6 +63,7 @@ public static class UpgradePath
             {
                 new Option { id = "tractor_beam", name = "Tractor Beam", line1 = "Pull everyone", line2 = "near in, 1 hit", icon = "tractor_beam", brainPath = true },
                 new Option { id = "friend_army", name = "Friend Army", line1 = "Friends block", line2 = "an exit for 8 s", icon = "friend_army", brainPath = false },
+                new Option { id = "emp_burst", name = "EMP Burst", line1 = "Fry cameras, jam", line2 = "guards for 5 s", icon = "emp_burst", brainPath = false },
             },
         },
     };

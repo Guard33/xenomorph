@@ -161,7 +161,8 @@ public class AlienPlayer : MonoBehaviour
         s.unlocked = true;
         s.cooldown = id == "wide_wave" ? 1.2f : id == "calm_hum" ? 8f : id == "friend_trap" ? 6f
                    : id == "long_beam" ? 1.5f : id == "disguise" ? 12f : id == "psi_shield" ? 20f
-                   : id == "tractor_beam" ? 9f : id == "friend_army" ? 18f : 1f;
+                   : id == "tractor_beam" ? 9f : id == "friend_army" ? 18f
+                   : id == "lure_beacon" ? 10f : id == "blink" ? 6f : id == "emp_burst" ? 16f : 1f;
         s.timer = 0f;
     }
 
@@ -253,6 +254,94 @@ public class AlienPlayer : MonoBehaviour
         else if (s.id == "psi_shield") RaiseShield();
         else if (s.id == "tractor_beam") TractorBeam();
         else if (s.id == "friend_army") FriendArmy.Call(transform.position, normalSprite);
+        else if (s.id == "lure_beacon") LureBeacon.Place(transform.position, Facing);
+        else if (s.id == "blink") Blink();
+        else if (s.id == "emp_burst") EmpBurst();
+    }
+
+    // K option: Blink (sneak path) - teleport up to 4 tiles the way the alien is facing.
+    // Stops before walls, buildings and water. Darts already in the air miss, and guards who
+    // were watching lose sight of it.
+    public const float BlinkDistance = 4f;
+    public float Blink()
+    {
+        Vector2 from = transform.position;
+        Vector2 dir = Facing.normalized;
+        CircleCollider2D body = GetComponent<CircleCollider2D>();
+        float r = body != null ? body.radius * transform.localScale.x : 0.3f;
+        Vector2 off = body != null ? body.offset * transform.localScale.x : Vector2.zero;
+        Vector2 best = from;
+        for (float t = 0.25f; t <= BlinkDistance + 0.001f; t += 0.25f)
+        {
+            Vector2 p = from + dir * t;
+            if (!RoadNetwork.Walkable(p + off)) break;   // the grid: walls, buildings, water
+            bool solid = false;
+            foreach (Collider2D c in Physics2D.OverlapCircleAll(p + off, r * 0.9f))
+                if (c != null && !c.isTrigger && c.attachedRigidbody != rb) { solid = true; break; }
+            if (!solid) best = p;
+        }
+        float moved = Vector2.Distance(from, best);
+        if (moved < 0.5f)
+        {
+            if (LevelManager.Instance != null) LevelManager.Instance.Flash("No room to blink", 0.8f);
+            skills[SlotOf("blink")].timer = 0.3f;   // nearly free if it didn't go anywhere
+            return 0f;
+        }
+        Puff(new Color(0.55f, 0.85f, 1f, 0.55f));
+        BeamEffect.Spawn(BodyCenter, dir, moved, 0.25f * BodySize, new Color(0.6f, 0.9f, 1f, 0.5f));
+        rb.position = best;
+        transform.position = best;
+        rb.linearVelocity = dir * moveSpeed;
+        Puff(new Color(0.55f, 0.85f, 1f, 0.55f));
+        return moved;
+    }
+
+    int SlotOf(string id)
+    {
+        for (int i = 0; i < skills.Length; i++) if (skills[i].id == id) return i;
+        return 0;
+    }
+
+    // L option: EMP Burst (sneak path) - an electromagnetic pulse 8 tiles across: every security
+    // camera in range is fried, and guards' visors and rifles are jammed for 5 seconds (they can't
+    // see the alien or shoot). The boss's exosuit shrugs it off after 2.5 seconds. Goes through walls.
+    public const float EmpRadius = 8f;
+    public int EmpBurst()
+    {
+        Vector2 c = BodyCenter;
+        int n = 0;
+        foreach (SecurityCamera cam in SecurityCamera.All.ToArray())
+            if (!cam.IsFried && Vector2.Distance(cam.Lens, c) <= EmpRadius) { cam.Fry(); n++; }
+        foreach (PolicePatrol p in FindObjectsByType<PolicePatrol>(FindObjectsSortMode.None))
+            if (p.GetComponent<Civilian>().CanBeBefriended && Vector2.Distance(p.transform.position, c) <= EmpRadius) { p.Jam(5f); n++; }
+        foreach (TownLookout t in FindObjectsByType<TownLookout>(FindObjectsSortMode.None))
+            if (t.GetComponent<Civilian>().CanBeBefriended && Vector2.Distance(t.transform.position, c) <= EmpRadius) { t.Jam(5f); n++; }
+        foreach (GeneralBoss b in FindObjectsByType<GeneralBoss>(FindObjectsSortMode.None))
+            if (b.GetComponent<Civilian>().CanBeBefriended && Vector2.Distance(b.transform.position, c) <= EmpRadius) { b.Jam(2.5f); n++; }
+
+        // A crackling cyan ring that grows out to the edge of the pulse
+        GameObject ring = new GameObject("EMP Burst");
+        ring.transform.position = c;
+        SpriteRenderer p2 = ring.AddComponent<SpriteRenderer>(); Glow.Unlit(p2);
+        p2.sprite = TownLookout.CircleSprite();
+        p2.sortingOrder = 29000;
+        StartCoroutine(Grow(ring.transform, p2));
+        if (LevelManager.Instance != null) LevelManager.Instance.Flash(n > 0 ? "EMP! " + n + " jammed" : "EMP! Nothing in range", 1.2f);
+        return n;
+    }
+
+    System.Collections.IEnumerator Grow(Transform ring, SpriteRenderer p)
+    {
+        float time = 0f;
+        while (time < 0.4f)
+        {
+            time += Time.deltaTime;
+            float k = time / 0.4f;
+            ring.localScale = Vector3.one * Mathf.Lerp(0.6f, EmpRadius * 2f, k);
+            p.color = new Color(0.5f, 0.95f, 1f, 0.45f * (1f - k) * (Mathf.Repeat(time * 30f, 1f) < 0.5f ? 1f : 0.6f));
+            yield return null;
+        }
+        Destroy(ring.gameObject);
     }
 
     // L option: Tractor Beam (brain path) - everyone within 5 tiles is pulled in close to the alien,
