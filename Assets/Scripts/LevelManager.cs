@@ -300,9 +300,12 @@ public class LevelManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(bigMessage))
         {
-            Rect r = new Rect(W / 2f - 280f * k, H / 2f - 40f * k, 560f * k, 80f * k);
+            // The box grows taller for long messages; the text wraps inside a padded area
+            float mw = Mathf.Min(560f * k, W - 32f * k), pad = 20f * k;
+            float mh = Mathf.Max(80f * k, Hud.TextHeight(bigMessage, 18, mw - 2f * pad) + 2f * pad);
+            Rect r = new Rect((W - mw) / 2f, (H - mh) / 2f, mw, mh);
             Hud.Panel(r, PanelColor);
-            Hud.Text(r, bigMessage, 18, Color.white);
+            Hud.Text(new Rect(r.x + pad, r.y + pad, r.width - 2f * pad, r.height - 2f * pad), bigMessage, 18, Color.white);
         }
 
         Hud.Use(GameSettings.UiPart.Menus);
