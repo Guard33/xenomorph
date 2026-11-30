@@ -80,6 +80,16 @@ public class LevelManager : MonoBehaviour
     {
         Instance = this;
         Time.timeScale = 1f;
+        FriendArmy.Friends.Clear();   // only this level's friends come to the party (and the Friend Army)
+    }
+
+    // Leave the finished level through the mothership party (PartyScene), then on to 'next'
+    void GoToParty(string next)
+    {
+        Sprite[] frames = alien != null ? alien.PartyFrames : null;
+        float scale = alien != null ? alien.transform.localScale.x : 1f;
+        PartyScene.Setup(FriendArmy.Friends, frames, scale, LevelMap.Current != null ? LevelMap.Current.Name : "Earth", next, !HasNextLevel);
+        PartyScene.Go(next);
     }
 
     void Start() { alien = FindFirstObjectByType<AlienPlayer>(); }
@@ -212,7 +222,7 @@ public class LevelManager : MonoBehaviour
         int tier = LevelNumber - 1;
         // Not evolved for this level yet: pick the new skill first. Already picked (replay): go straight on.
         string scene = UpgradePath.Chosen[tier] < 0 ? "UpgradeScreen" : UpgradePath.Tiers[tier].scene;
-        if (Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
+        if (Application.CanStreamedLevelBeLoaded(scene)) GoToParty(scene);   // party first, then evolve / next level
         else MainMenu();
     }
 
@@ -240,7 +250,7 @@ public class LevelManager : MonoBehaviour
         {
             if (enter) { if (HasNextLevel) NextLevel(); else Restart(); }
             else if (restart) Restart();
-            else if (esc) MainMenu();
+            else if (esc) { if (HasNextLevel) MainMenu(); else GoToParty("StartScreen"); }
             return;
         }
         if (esc) winPopupOpen = false;
@@ -387,8 +397,8 @@ public class LevelManager : MonoBehaviour
         {
             float bw = 200f * k;
             if (Hud.Button(new Rect(r.x + (w - 2 * bw - gap) / 2f, by, bw, bh), "Play again")) Restart();
-            if (Hud.Button(new Rect(r.x + (w + gap) / 2f, by, bw, bh), "Main menu")) MainMenu();
-            Hud.Text(new Rect(r.x, r.yMax - 40f * k, w, 16f * k), "Enter = play again   Esc = menu", 11, new Color(1f, 1f, 1f, 0.45f));
+            if (Hud.Button(new Rect(r.x + (w + gap) / 2f, by, bw, bh), "Party!")) GoToParty("StartScreen");   // last level: party, then the menu
+            Hud.Text(new Rect(r.x, r.yMax - 40f * k, w, 16f * k), "Enter = play again   Esc = party", 11, new Color(1f, 1f, 1f, 0.45f));
         }
     }
 
@@ -444,9 +454,11 @@ public class LevelManager : MonoBehaviour
         float size = 12 * u, gap = 2 * u;
         float x = Mathf.Round(Screen.width - 14f * k - size);
         float y = Mathf.Round(Screen.height - 14f * k - size);
-        for (int i = alien.skills.Length - 1; i >= 0; i--)
+        // H J K L from the right, then Q (Dash) a little apart on the left
+        for (int i = alien.skills.Length; i >= 0; i--)
         {
-            AlienSkill s = alien.skills[i];
+            AlienSkill s = i > 0 ? alien.skills[i - 1] : alien.dash;
+            if (i == 0) x -= 2 * u;
             Rect r = new Rect(x, y, size, size);
             Hud.Panel(r, s.unlocked ? new Color(0.14f, 0.3f, 0.17f, 0.9f) : new Color(0.15f, 0.15f, 0.17f, 0.6f));
             if (s.unlocked && !s.Ready)

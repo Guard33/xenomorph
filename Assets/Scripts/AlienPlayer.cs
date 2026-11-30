@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 #endif
 
 // The alien the player controls.
-// W A S D move up, left, down, right. H J K L are the four skill slots.
+// W A S D move up, left, down, right. Q dashes 4 tiles ahead. H J K L are the four skill slots.
 // Level 1 only has H (Small Beam). After Level 1 the player picks a J skill on the
 // Evolve screen (Wide Wave, Calm Hum or Friend Trap), after Level 2 a K skill
 // (Long Beam, Disguise or Psi Shield), after Level 3 an L skill (Tractor Beam or Friend Army).
@@ -30,6 +30,12 @@ public class AlienPlayer : MonoBehaviour
         new AlienSkill { key = "K", name = "Locked" },
         new AlienSkill { key = "L", name = "Locked" },
     };
+
+    // Q: Dash, from Level 1 on. Kept out of the H J K L array so the saved scenes don't need changing.
+    [System.NonSerialized] public AlienSkill dash = new AlienSkill { key = "Q", id = "dash", name = "Dash", unlocked = true, cooldown = 2.5f };
+    public const float DashDistance = 4f;    // tiles
+    public const float DashTime = 0.16f;     // seconds the dash takes
+    public bool IsDashing { get; private set; }
 
     [Header("Small Beam")]
     public float beamRange = 3.5f;      // tiles
@@ -134,6 +140,11 @@ public class AlienPlayer : MonoBehaviour
         MeasureBody();
     }
 
+    // The alien's own idle frames (not the disguise) for the end-of-level party
+    public Sprite[] PartyFrames =>
+        flipbook != null && flipbook.frames != null && flipbook.frames.Length > 0 ? flipbook.frames
+        : new[] { normalSprite != null ? normalSprite : (sr != null ? sr.sprite : null) };
+
     // How big the alien is drawn, in tiles (the Level 1 slime is 1), and where the middle of the
     // drawing is. Beams, the shield, the aim arrow and the other effects are sized from this,
     // so they grow with each evolution's bigger model.
@@ -191,6 +202,8 @@ public class AlienPlayer : MonoBehaviour
             if (SkillPressed(i))
                 UseSkill(i);
         }
+        dash.Tick(Time.deltaTime);
+        if (DashPressed() && dash.Ready && !IsDashing) Dash();
 
         if (slowTimer > 0f) slowTimer -= Time.deltaTime;
         if (hurtFlash > 0f)
@@ -218,6 +231,7 @@ public class AlienPlayer : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsDashing) return;   // the dash moves the alien itself
         Vector2 target = input * moveSpeed * (slowTimer > 0f ? 0.55f : 1f);
         float rate = input.sqrMagnitude > 0.01f ? acceleration : deceleration;
         rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, target, rate * Time.fixedDeltaTime);
@@ -294,6 +308,82 @@ public class AlienPlayer : MonoBehaviour
         rb.linearVelocity = dir * moveSpeed;
         Puff(new Color(0.55f, 0.85f, 1f, 0.55f));
         return moved;
+    }
+
+    // Q: Dash - a quick rush 4 tiles the way the alien is facing. Unlike Blink it really travels
+    // the distance, so it stops at the first wall, building, water or person in the way.
+    // Returns how far it will go (0 if there was no room).
+    public float Dash()
+    {
+        Vector2 from = rb.position;
+        Vector2 dir = Facing.normalized;
+        CircleCollider2D body = GetComponent<CircleCollider2D>();
+        float r = body != null ? body.radius * transform.localScale.x : 0.3f;
+        Vector2 off = body != null ? body.offset * transform.localScale.x : Vector2.zero;
+        Vector2 end = from;
+        for (float t = 0.125f; t <= DashDistance + 0.001f; t += 0.125f)
+        {
+            Vector2 p = from + dir * t;
+            if (!RoadNetwork.Walkable(p + off)) break;
+            bool solid = false;
+            foreach (Collider2D c in Physics2D.OverlapCircleAll(p + off, r * 0.9f))
+                if (c != null && !c.isTrigger && c.attachedRigidbody != rb) { solid = true; break; }
+            if (solid) break;
+            end = p;
+        }
+        float dist = Vector2.Distance(from, end);
+        if (dist < 0.3f) { dash.timer = 0.2f; return 0f; }   // up against something: nearly free
+        dash.Use();
+        Vector3 ear = Camera.main != null ? Camera.main.transform.position : transform.position;
+        AudioSource.PlayClipAtPoint(Synth.Whoosh(), ear, 0.45f);
+        StartCoroutine(DashMove(from, end, dir));
+        return dist;
+    }
+
+    System.Collections.IEnumerator DashMove(Vector2 from, Vector2 end, Vector2 dir)
+    {
+        IsDashing = true;
+        rb.linearVelocity = Vector2.zero;
+        Puff(new Color(0.7f, 1f, 0.75f, 0.45f));
+        float time = DashTime * Vector2.Distance(from, end) / DashDistance, t = 0f, ghost = 0f;
+        while (t < time && !IsDead)
+        {
+            t += Time.fixedDeltaTime;
+            float f = Mathf.Clamp01(t / time);
+            f = 1f - (1f - f) * (1f - f);   // fast start, eases into the stop
+            rb.MovePosition(Vector2.Lerp(from, end, f));
+            DistanceMoved += Vector2.Distance(from, end) * Time.fixedDeltaTime / time;
+            ghost -= Time.fixedDeltaTime;
+            if (ghost <= 0f) { ghost = 0.03f; AfterImage(); }
+            yield return new WaitForFixedUpdate();
+        }
+        rb.linearVelocity = dir * moveSpeed * 0.5f;   // carries a little speed out of the dash
+        IsDashing = false;
+    }
+
+    // A fading green copy of the alien left behind during a dash
+    void AfterImage()
+    {
+        if (sr == null || sr.sprite == null) return;
+        GameObject g = new GameObject("Dash Ghost");
+        g.transform.position = transform.position;
+        g.transform.localScale = transform.localScale;
+        SpriteRenderer gs = g.AddComponent<SpriteRenderer>(); Glow.Unlit(gs);
+        gs.sprite = sr.sprite;
+        gs.flipX = sr.flipX;
+        gs.sortingOrder = sr.sortingOrder - 1;
+        StartCoroutine(FadeGhost(gs));
+    }
+
+    System.Collections.IEnumerator FadeGhost(SpriteRenderer gs)
+    {
+        for (float a = 0.55f; a > 0f; a -= Time.deltaTime * 2.5f)
+        {
+            if (gs == null) yield break;
+            gs.color = new Color(0.55f, 1f, 0.65f, a);
+            yield return null;
+        }
+        if (gs != null) Destroy(gs.gameObject);
     }
 
     int SlotOf(string id)
@@ -608,6 +698,15 @@ public class AlienPlayer : MonoBehaviour
         if (Input.GetKey(KeyCode.W)) v.y += 1f;
 #endif
         return v;
+    }
+
+    bool DashPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Q);
+#endif
     }
 
     bool SkillPressed(int slot)

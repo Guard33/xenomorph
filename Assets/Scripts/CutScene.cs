@@ -68,10 +68,20 @@ public class CutScene : MonoBehaviour
             clickedSkip = skipRect.Contains(new Vector2(m.x, Screen.height - m.y));
         }
 
+        Speak();
+
         bool next = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !clickedSkip)
                     || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame));
+        // First press while a line is still typing shows all of it; the next press moves on
+        if (next && currentIndex < dialogue.Length && shown < dialogue[currentIndex].Length)
+        {
+            shown = dialogue[currentIndex].Length;
+            next = false;
+        }
         if (next)
         {
+            shown = 0f;
+            voiced = 0;
             currentIndex++;
 
             if (currentIndex < dialogue.Length)
@@ -82,6 +92,40 @@ public class CutScene : MonoBehaviour
             {
                 StartCoroutine(FadeOut());
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ voice
+    // The line types out letter by letter, and every letter makes its own alien sound as it appears
+    // (Synth.AlienLetter: chirps for vowels, clicks and bleeps for consonants, silence for spaces).
+    // So the sounds follow the words, and the same word always sounds the same. Shouting lines are higher.
+    public float lettersPerSecond = 26f;
+    public float voiceVolume = 0.5f;
+    private float shown;       // letters of the current line on screen
+    private int voiced;        // letters already given a syllable
+    private AudioSource voice;
+
+    void Speak()
+    {
+        if (currentIndex >= dialogue.Length) return;
+        string line = dialogue[currentIndex];
+        shown = Mathf.Min(line.Length, shown + lettersPerSecond * Time.deltaTime);
+        if (voice == null)
+        {
+            voice = gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+        }
+        bool shout = line.Contains("!!");
+        int target = (int)shown;
+        // Finishing a line early (click) doesn't fire every remaining sound at once
+        if (target - voiced > 3) voiced = target - 1;
+        for (; voiced < target; voiced++)
+        {
+            AudioClip c = Synth.AlienLetter(line[voiced]);
+            if (c == null) continue;   // spaces and odd symbols are silent: the gaps between words
+            if (line[voiced] == '!' && voiced > 0 && line[voiced - 1] == '!') continue;   // one squeal for "!!!!"
+            voice.pitch = shout ? 1.12f : 1f;
+            voice.PlayOneShot(c, voiceVolume);
         }
     }
 
@@ -144,7 +188,7 @@ public class CutScene : MonoBehaviour
         if (currentIndex < dialogue.Length)
         {
             float pixelSize = PixelFont.PixelSize(60);
-            float maxWidth = Screen.width - 80f;
+            float maxWidth = Screen.width - 80f - 4f * pixelSize;   // leaves the margin PixelFont keeps
 
             string[] words = dialogue[currentIndex].Split(' ');
             string wrappedText = "";
@@ -177,13 +221,20 @@ public class CutScene : MonoBehaviour
 
             y = Mathf.Min(y, Screen.height - textHeight - 10f);
 
-            PixelFont.Draw(
-                new Rect(x, y, textWidth, textHeight),
-                wrappedText,
-                pixelSize,
-                Color.white,
-                TextAnchor.MiddleCenter
-            );
+            // Typewriter: each line sits where the whole line will end up, so words don't slide
+            // around as letters appear (the wrapped text has the same letters, spaces became line breaks)
+            string[] lines = wrappedText.Split('\n');
+            int left = Mathf.FloorToInt(shown);
+            float lineY = y;
+            foreach (string full in lines)
+            {
+                if (left <= 0) break;
+                string part = full.Substring(0, Mathf.Min(full.Length, left));
+                left -= full.Length + 1;
+                float lx = x + (textWidth - PixelFont.LineWidth(full, pixelSize)) / 2f;
+                PixelFont.Draw(new Rect(lx, lineY, Screen.width - lx, PixelFont.Height(part, pixelSize)), part, pixelSize, Color.white, TextAnchor.UpperLeft);
+                lineY += (PixelFont.GlyphHeight + 3) * pixelSize;
+            }
         }
         // Skip button: same pixel-art button as the menus, top-right corner
         if (!isFading)

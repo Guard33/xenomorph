@@ -92,6 +92,7 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
 | Key | Action |
 |---|---|
 | W A S D | move |
+| Q | dash 4 tiles the way the alien faces (stops at walls and people, 2.5 s cooldown) |
 | H | Small Beam: befriends the first person in front of the alien |
 | J | skill picked on the Evolve screen (Wide Wave, Calm Hum, Friend Trap or Lure Beacon) |
 | K | skill picked on the second Evolve screen (Long Beam, Disguise, Psi Shield or Blink) |
