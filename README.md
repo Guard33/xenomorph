@@ -39,13 +39,21 @@ The alien starts with **H: Small Beam** and picks one new skill on the Evolve sc
 | J | **Wide Wave**: 3 beams in a fan · **Calm Hum**: nearby people stop panicking and guards can't raise the alarm · **Friend Trap**: a trap that befriends everyone near it when someone walks by · **Lure Beacon**: a glowing orb that draws people in, calm |
 | K | **Long Beam**: 2 hits, double range, through people · **Disguise**: look like a soldier, nobody notices · **Psi Shield**: 10 s field that blocks all hits and gives other skills +1 damage · **Blink**: teleport 4 tiles, dodge darts |
 | L | **Tractor Beam**: pull everyone nearby in, 1 hit each · **Friend Army**: your friends block the nearest exit for 8 s · **EMP Burst**: fry cameras and jam guards for 5 s |
-| L | Tractor Beam · Friend Army *(designed, not built yet)* |
+
+Everyone also has **Q: Dash** from the start: a quick rush 4 tiles the way the alien faces (stops at walls and people, 2.5 s cooldown).
+
+## Story and parties
+
+The game opens with Talia's **intro cutscene**: the alien mother sends her babies to befriend Earth. Her lines type out on screen and every letter makes its own alien sound (chirps for vowels, bleeps for consonants), so the sounds follow the words. Skip it with the button in the top right or Esc.
+
+After every level the alien and everyone it befriended on that level **party on the mothership**: flashing dance floor, disco ball, sweeping lights, confetti and a chiptune beat. The party art is `Tools/make_party_art.py`, the scene is `Assets/Scripts/PartyScene.cs`, and all its sounds are made in code (`Assets/Scripts/Synth.cs`), so there are no audio files to license.
 
 ## Controls
 
 | Key | Action |
 |---|---|
 | W A S D | Move |
+| Q | Dash 4 tiles |
 | H J K L | Skills |
 | M | Mini map |
 | R | Restart level |
@@ -75,7 +83,7 @@ The alien starts with **H: Small Beam** and picks one new skill on the Evolve sc
 Assets/
   Art/        sprites (Level1Pieces, Level2Pieces, Military, Alien, TownFolkSprites)
   Editor/     scene builders and the pixel-art import rule
-  Scenes/     StartScreen, Level1, Level2, UpgradeScreen, GameOver
+  Scenes/     CutScene, StartScreen, Level1-4, Party, UpgradeScreen, GameOver
   Scripts/    gameplay, AI, HUD, level data
 Docs/         level, progression and upgrade design notes
 Tools/        Python scripts for the Level 2 layout and art
@@ -88,7 +96,7 @@ Tools/        Python scripts for the Level 2 layout and art
 | Hemanth ([@Guard33](https://github.com/Guard33)) | Project lead, repo and tooling, Level 1 rework, Level 2, AI and pathfinding, pixel UI |
 | Danesh ([@daneshelahi](https://github.com/daneshelahi)) | Original Level 1 map and builder, start / game over screens, mini map, upgrade path and Evolve screen, aim arrow, scoreboard, star rating and combos |
 | Jory ([@JustDory](https://github.com/JustDory)) | Progression and difficulty design ([Docs/Progression.md](Docs/Progression.md)) |
-| Talia ([@Talia123456789](https://github.com/Talia123456789)) | All of the game's assets: found the art packs and the alien, made the military base sprites |
+| Talia ([@Talia123456789](https://github.com/Talia123456789)) | All of the game's assets: found the art packs and the alien, made the military base sprites, the intro cutscene and the alien mother |
 
 Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 

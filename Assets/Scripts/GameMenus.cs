@@ -80,6 +80,7 @@ public static class MenuPages
         string[,] keys =
         {
             { "W A S D", "Move" },
+            { "Q", "Dash 4 tiles ahead" },
             { "H", "Small Beam" },
             { "J", SkillLine(alien, 1) },
             { "K", SkillLine(alien, 2) },
