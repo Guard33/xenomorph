@@ -16,6 +16,7 @@ public class Civilian : MonoBehaviour
     public float alertRadius = 2.5f;
     public AudioClip friendshipNoise;  // played when befriended (Talia)
     public Sprite heartSprite;
+    public Sprite exclaimSprite;       // "!" shown over people who panic (Talia)
     public bool holdsPosition;         // lookouts and police don't run away
     public int toughness = 1;          // beam hits needed to befriend (police: 3)
     public bool hidePips;              // the boss shows a health bar on the HUD instead
@@ -45,6 +46,7 @@ public class Civilian : MonoBehaviour
     private SpriteRenderer[] pips;     // hit points shown above tough people
     private Transform alien;
     private SpriteRenderer sr;
+    private GameObject exclaim;
 
     public bool CanBeBefriended => !gone;
 
@@ -107,6 +109,16 @@ public class Civilian : MonoBehaviour
     public void Alert()
     {
         if (alerted || gone || holdsPosition || IsCalm) return;
+        if (exclaimSprite != null && exclaim == null)
+        {
+            exclaim = new GameObject("Exclamation");
+            exclaim.transform.SetParent(transform, false);
+            exclaim.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            SpriteRenderer ex = exclaim.AddComponent<SpriteRenderer>();
+            Glow.Unlit(ex);
+            ex.sprite = exclaimSprite;
+            ex.sortingOrder = 20000;
+        }
         alerted = true;
         PickRoute();
     }
@@ -181,6 +193,7 @@ public class Civilian : MonoBehaviour
         home = transform.position;
         target = home;
         waitTimer = 0.5f;
+        if (exclaim != null) { Destroy(exclaim); exclaim = null; }
     }
 
     // Everyone within radius of a point gets scared (used by the lookouts' alarm)
