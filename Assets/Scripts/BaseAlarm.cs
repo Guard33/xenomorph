@@ -16,6 +16,7 @@ public class BaseAlarm : MonoBehaviour
     public static Vector2 LastKnown { get; private set; }
     public static int TimesRaised { get; private set; }
     public float SecondsLeft => timer;
+    public static string Name => LevelMap.Current != null && !string.IsNullOrEmpty(LevelMap.Current.AlarmName) ? LevelMap.Current.AlarmName : "BASE ALARM";
 
     private float timer;
 
@@ -36,6 +37,7 @@ public class BaseAlarm : MonoBehaviour
         Instance.timer = Instance.duration;
         if (wasActive) return;
         TimesRaised++;
+        if (Name != "BASE ALARM") message = message.Replace("BASE ALARM", Name);
         Civilian.AlertAround(alienPos, Instance.staffRadius);
         if (Instance.siren != null) Instance.siren.Play();
         if (LevelManager.Instance != null) LevelManager.Instance.Flash(message, 3f);
@@ -54,7 +56,7 @@ public class BaseAlarm : MonoBehaviour
         if (timer <= 0f) return;
         timer -= Time.deltaTime;
         if (timer <= 0f && LevelManager.Instance != null && !LevelManager.Instance.IsGameOver)
-            LevelManager.Instance.Flash("The alarm died down. The guards go back to their posts.", 2.5f);
+            LevelManager.Instance.Flash(Name == "BASE ALARM" ? "The alarm died down. The guards go back to their posts." : "The " + Name.ToLower() + " is lifted. The guards go back to their posts.", 2.5f);
     }
 
     // Red pulse on the screen edges and a banner under the stats board
@@ -71,7 +73,7 @@ public class BaseAlarm : MonoBehaviour
         Hud.Fill(new Rect(0, 0, t, H), red);
         Hud.Fill(new Rect(W - t, 0, t, H), red);
 
-        string text = "BASE ALARM " + Mathf.CeilToInt(timer);
+        string text = Name + " " + Mathf.CeilToInt(timer);
         float w = Hud.TextWidth(text, 15) + 28f * k;
         Rect r = new Rect(10f * k, LevelManager.Instance.BoardBottom + 10f * k, w, 30f * k);
         Hud.Panel(r, new Color(0.45f, 0.06f, 0.06f, 0.92f));

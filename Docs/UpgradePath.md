@@ -20,9 +20,9 @@
 | Start | H | Level 1: Quiet Farm Town | none (tutorial) | Small Beam: befriend one person |
 | 1 | J | Level 2: Fort Maple | police patrols (3 hits each, whistles) | **Wide Wave** (brain): 3 beams in a 40 degree fan · **Calm Hum** (sneak): people near the alien stop panicking for 4 s · **Friend Trap** (sneak, Hemanth): drop a trap, it befriends everyone near when someone walks by |
 | 2 | K | Level 3: Fort Maple Command | the General (mini boss) + sentries | **Long Beam** (brain): 2 hits, double range, goes through people · **Disguise** (sneak): look like a soldier for 5 s, nobody notices · **Psi Shield** (brain, new): a psionic field for 10 s that blocks all hits and gives other skills +1 damage |
-| 3 | L | Level 4: City Centre | army + time limit | **Tractor Beam** (brain): pull everyone in a big circle · **Friend Army** (sneak): friends come back for 8 s and block an exit |
+| 3 | L | Level 4: Maple Ridge Labs | lab security in high-tech gear: armoured guards, stun rifles, cameras, the Security Chief | **Tractor Beam** (brain): everyone within 5 tiles (not through walls) is pulled in next to the alien, takes 1 hit and is too dizzy to run for 2 s (9 s cooldown) · **Friend Army** (sneak): the people you befriended come back for 8 s and block the exit nearest the alien, so runners have to go another way (18 s cooldown) |
 
-K is in the game (Level 3). L is designed but not built yet (no Level 4).
+All four keys are in the game: J (Level 2), K (Level 3), L (Level 4).
 
 Every evolution also makes the alien stronger: **+1 max HP, +0.5 tiles of beam range and 6% more speed** (Level 3 alien: 7 HP, 4.5-tile beam).
 

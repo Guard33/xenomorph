@@ -94,6 +94,25 @@ public class Civilian : MonoBehaviour
         recheck = RecheckEvery;
     }
 
+    // Tractor Beam: pulled to a new spot. Make it their home so they don't walk back through walls.
+    public void Settle(Vector2 at)
+    {
+        if (gone) return;
+        transform.position = at;
+        PolicePatrol guard = GetComponent<PolicePatrol>();
+        if (guard != null) guard.Displaced();   // walk back to the route by a real path, not through walls
+        if (holdsPosition) return;
+        home = at;
+        target = at;
+        if (alerted) PickRoute();
+    }
+
+    // Something changed (Friend Army blocked an exit): runners pick their way again
+    public void RouteChanged()
+    {
+        if (alerted && !gone && exit >= 0) PickRoute();
+    }
+
     // While running: if the alien now blocks our exit, switch to a clear one
     void RecheckRoute()
     {
@@ -247,6 +266,7 @@ public class Civilian : MonoBehaviour
     {
         if (gone) return;
         gone = true;
+        if (sr != null && sr.sprite != null && GetComponent<GeneralBoss>() == null) FriendArmy.Friends.Add(sr.sprite);
         if (LevelManager.Instance != null) LevelManager.Instance.PersonBefriended();
         if (friendshipNoise != null) AudioSource.PlayClipAtPoint(friendshipNoise, Camera.main != null ? Camera.main.transform.position : transform.position, 0.35f);
         StartCoroutine(BeamUpToUfo());

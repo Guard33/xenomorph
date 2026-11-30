@@ -56,11 +56,11 @@ public static class UpgradePath
         },
         new Tier
         {
-            stage = 4, key = "L", nextLevel = "Level 4: City Centre", threat = "Army and time limit",
+            stage = 4, key = "L", nextLevel = "Level 4: Maple Ridge Labs", threat = "Lab security in high-tech gear", scene = "Level4",
             options = new[]
             {
-                new Option { id = "tractor_beam", name = "Tractor Beam", line1 = "Pull everyone", line2 = "in a big circle", icon = "tractor_beam", brainPath = true },
-                new Option { id = "friend_army", name = "Friend Army", line1 = "Friends return", line2 = "block an exit", icon = "friend_army", brainPath = false },
+                new Option { id = "tractor_beam", name = "Tractor Beam", line1 = "Pull everyone", line2 = "near in, 1 hit", icon = "tractor_beam", brainPath = true },
+                new Option { id = "friend_army", name = "Friend Army", line1 = "Friends block", line2 = "an exit for 8 s", icon = "friend_army", brainPath = false },
             },
         },
     };

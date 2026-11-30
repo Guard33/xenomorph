@@ -27,7 +27,7 @@ Made by a team of four for **CSCI 3836 (Computer Game Design & Development)** at
 | 1. Quiet Farm Town | Daytime farm town (tutorial) | Lookouts ring an alarm | Befriend 10 of 20 |
 | 2. Fort Maple | Town next to an army base, at night | Police, soldiers with tranquilliser rifles, watchtowers | Befriend 15 of 30, survive |
 | 3. Fort Maple Command | The main army post, at night | **The General** (mini boss), sentries, 8 watchtowers, base alarm | Befriend 17 of 32, survive |
-| 4. City Centre | *Planned* | Army and a time limit | |
+| 4. Maple Ridge Labs | Inside the army's secret research lab | Armoured security with stun rifles, security cameras, lockdowns, **the Security Chief** (mini boss in an exosuit) | Befriend 27 of 45, survive |
 
 ## Skills
 
@@ -38,6 +38,7 @@ The alien starts with **H: Small Beam** and picks one new skill on the Evolve sc
 | H | Small Beam: befriend the first person in front of you |
 | J | **Wide Wave**: 3 beams in a fan · **Calm Hum**: nearby people stop panicking and guards can't raise the alarm · **Friend Trap**: a trap that befriends everyone near it when someone walks by |
 | K | **Long Beam**: 2 hits, double range, through people · **Disguise**: look like a soldier, nobody notices · **Psi Shield**: 10 s field that blocks all hits and gives other skills +1 damage |
+| L | **Tractor Beam**: pull everyone nearby in, 1 hit each · **Friend Army**: your friends block the nearest exit for 8 s |
 | L | Tractor Beam · Friend Army *(designed, not built yet)* |
 
 ## Controls

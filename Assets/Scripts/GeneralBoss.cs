@@ -14,6 +14,7 @@ public class GeneralBoss : MonoBehaviour
 {
     public string title = "The General";
     public int patrol = -1;             // index into the level's Patrols
+    public bool hiTech;                 // Level 4: the Security Chief in an exosuit (stun bolts, faster)
     public float sightRadius = 7.5f;    // tiles
     public float walkSpeed = 1f;
     public float alarmRadius = 14f;
@@ -73,7 +74,7 @@ public class GeneralBoss : MonoBehaviour
             if (!announced)
             {
                 announced = true;
-                if (LevelManager.Instance != null) LevelManager.Instance.Flash("The General is your friend now!", 3f);
+                if (LevelManager.Instance != null) LevelManager.Instance.Flash(title + " is your friend now!", 3f);
             }
             return;
         }
@@ -85,9 +86,9 @@ public class GeneralBoss : MonoBehaviour
             Phase = phase;
             fireTimer = 0.8f;
             Civilian.AlertAround(transform.position, alarmRadius);
-            if (alien != null) BaseAlarm.Raise(alien.transform.position, "The General: \"Sound the alarm!\"");
+            if (alien != null) BaseAlarm.Raise(alien.transform.position, title + ": \"Sound the alarm!\"");
             if (LevelManager.Instance != null)
-                LevelManager.Instance.Flash(Phase == 2 ? "The General: \"Sound the alarm!\"" : "The General: \"All units, stop that alien!\"", 2.5f);
+                LevelManager.Instance.Flash(Phase == 2 ? title + ": \"Sound the alarm!\"" : title + ": \"All units, stop that alien!\"", 2.5f);
         }
 
         bool sees = alien != null && !alien.IsDead && !AlienPlayer.Disguised && cone.Sees(alien.transform.position);
@@ -95,14 +96,14 @@ public class GeneralBoss : MonoBehaviour
         {
             Vector2 to = alien.transform.position - transform.position;
             cone.TurnTowards(VisionCone.AngleOf(to), 400f);
-            if (!BaseAlarm.Active) BaseAlarm.Raise(alien.transform.position, "The General spotted the alien! BASE ALARM!");
+            if (!BaseAlarm.Active) BaseAlarm.Raise(alien.transform.position, title + " spotted the alien! BASE ALARM!");
             else BaseAlarm.Spotted(alien.transform.position);
             if (sr != null && Mathf.Abs(to.x) > 0.05f) sr.flipX = to.x < 0f;
             fireTimer -= Time.deltaTime;
             if (fireTimer <= 0f)
             {
                 Fire(to.normalized);
-                fireTimer = Phase == 1 ? 2.2f : Phase == 2 ? 1.8f : 1.3f;
+                fireTimer = (Phase == 1 ? 2.2f : Phase == 2 ? 1.8f : 1.3f) * (hiTech ? 0.75f : 1f);
             }
         }
         else
@@ -118,10 +119,14 @@ public class GeneralBoss : MonoBehaviour
 
     void Fire(Vector2 aim)
     {
-        float speed = 4.5f + Phase * 0.7f;
+        float speed = 4.5f + Phase * 0.7f + (hiTech ? 1.5f : 0f);
         float[] angles = Phase == 1 ? new[] { 0f } : new[] { -16f, 0f, 16f };
         foreach (float a in angles)
-            Dart.Spawn(transform.position, Quaternion.Euler(0f, 0f, a) * aim, speed, "The General's darts knocked the alien out!");
+        {
+            Vector2 d = Quaternion.Euler(0f, 0f, a) * aim;
+            if (hiTech) Dart.Stun(transform.position, d, speed, title + "'s stun cannon knocked the alien out!");
+            else Dart.Spawn(transform.position, d, speed, title + "'s darts knocked the alien out!");
+        }
         DartsFired += angles.Length;
     }
 
@@ -161,6 +166,7 @@ public class Dart : MonoBehaviour
 {
     public Vector2 velocity;
     public string reason = "A tranquilliser dart knocked the alien out!";
+    public float slow = 1f;             // seconds the alien is slowed after a hit
     private float life = 3f;
     private AlienPlayer alien;
 
@@ -169,6 +175,16 @@ public class Dart : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetCounts() { Hits = 0; Blocked = 0; }
+
+    // Level 4 lab security: a stun bolt. Faster, glows cyan and slows the alien for longer.
+    public static Dart Stun(Vector2 from, Vector2 dir, float speed, string reason)
+    {
+        Dart d = Spawn(from, dir, speed, reason);
+        d.slow = 1.6f;
+        d.transform.localScale = new Vector3(0.55f, 0.16f, 1f);
+        d.GetComponent<SpriteRenderer>().color = new Color(0.45f, 0.95f, 1f);
+        return d;
+    }
 
     public static Dart Spawn(Vector2 from, Vector2 dir, float speed, string reason = null)
     {
@@ -199,7 +215,7 @@ public class Dart : MonoBehaviour
 
         if (alien != null && Vector2.Distance(alien.transform.position, transform.position) < 0.45f)
         {
-            if (alien.TakeDamage(1, reason)) { Hits++; alien.Tranquilize(1f); }
+            if (alien.TakeDamage(1, reason)) { Hits++; alien.Tranquilize(slow); }
             else Blocked++;
             Destroy(gameObject);
         }

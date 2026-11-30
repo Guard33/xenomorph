@@ -45,7 +45,7 @@ public static class RoadNetwork
 
     static bool IsRoad(int x, int y) => Map.Paths[y][x] != '.';
 
-    public static bool BlocksWalking(string kind) => kind == "building" || kind == "tree" || kind == "vehicle" || kind == "fence" || kind == "lamp";
+    public static bool BlocksWalking(string kind) => kind == "building" || kind == "tree" || kind == "vehicle" || kind == "fence" || kind == "lamp" || kind == "wall";
 
     static readonly Vector2Int[] Dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
@@ -67,7 +67,7 @@ public static class RoadNetwork
         foreach (Obj o in Map.Objects)
         {
             if (!BlocksWalking(o.kind)) continue;
-            bool solid = o.kind == "building" || o.kind == "vehicle";
+            bool solid = o.kind == "building" || o.kind == "vehicle" || o.kind == "wall";
             for (int y = o.y; y < o.y + o.h; y++)
                 for (int x = o.x; x < o.x + o.w; x++)
                     if (InMap(new Vector2Int(x, y))) { blocked[x, y] = true; if (solid) sightBlocked[x, y] = true; }
@@ -109,6 +109,14 @@ public static class RoadNetwork
             }
         }
         return dist;
+    }
+
+    // Is this point on a tile you can't see through (building, vehicle, wall)?
+    public static bool BlocksSight(Vector2 world)
+    {
+        Build();
+        Vector2Int t = TileAt(world);
+        return !InMap(t) || sightBlocked[t.x, t.y];
     }
 
     // Can a guard at a see b? Buildings and vehicles in between block the view.
@@ -195,6 +203,7 @@ public static class RoadNetwork
     public static bool IsBlocked(List<Vector2> route, int exit, Vector2 from, Vector2 alien)
     {
         if (Vector2.Distance(alien, TileCenter(Exits[exit])) < GuardRadius) return true;
+        if (FriendArmy.IsGuarded(exit)) return true;   // the alien's friends are standing in the way
         foreach (Vector2 p in route)
             if (Vector2.Distance(p, from) > IgnoreNear && Vector2.Distance(p, alien) < PathRadius) return true;
         return false;

@@ -8,7 +8,8 @@ public class LevelMap
     public string Name;
     public int Width, Height;
     // Ground: '.' grass, ',' grass with tufts, '~' water, '=' water with waves,
-    //         'c' concrete, 'd' dirt, 's' dirt with specks
+    //         'c' concrete, 'd' dirt, 's' dirt with specks,
+    //         indoors (Level 4): 'w' white lab tiles, 'g' corridor floor, 'k' metal grate
     public string[] Ground;
     // Dirt roads: '.' none, '#' bridge, '0'-'F' road piece (N=1, E=2, S=4, W=8)
     public string[] Paths;
@@ -21,6 +22,8 @@ public class LevelMap
     public bool Night;                     // dark sky, lamps and floodlights light the map
     public string RoadTiles = "path_";     // road pieces: "path_" dirt (Level 1) or "road_" asphalt
     public bool AlienCanDie;               // something on this level can defeat the alien (Level 3: the General)
+    public bool Indoors;                   // Level 4: inside a building (walls, rooms, no sky)
+    public string AlarmName = "BASE ALARM";   // what the map-wide alarm is called (Level 4: LOCKDOWN)
 
     static LevelMap current;
 
@@ -31,11 +34,13 @@ public class LevelMap
         set => current = value;
     }
 
-    public static LevelMap ByNumber(int level) => level == 3 ? Level3Data.Map : level == 2 ? Level2Data.Map : Level1Data.Map;
+    public static LevelMap ByNumber(int level) =>
+        level == 4 ? Level4Data.Map : level == 3 ? Level3Data.Map : level == 2 ? Level2Data.Map : Level1Data.Map;
 }
 
 // An object on the map. x, y = top-left tile; w, h = size in tiles.
-// kind: building, field, tree, deco, ufo, vehicle, fence, lamp
+// kind: building, field, tree, deco, ufo, vehicle, fence, lamp,
+//       wall (Level 4: blocks walking and sight), camera (Level 4: a security camera on the wall above)
 // scale: how big the sprite is drawn (Talia's military sprites are drawn at 2x)
 public struct Obj
 {

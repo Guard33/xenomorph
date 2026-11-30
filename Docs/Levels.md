@@ -14,6 +14,8 @@ Levels are generated, not hand-edited. Each level's map (ground, roads, objects,
 
 Level 3 works the same way: `Assets/Scripts/Level3Data.cs`, written by `Tools/level3_design.py`, menu **Alien Game > Build Level 3**. `Tools/make_level3_art.py` makes the General sprite and the Psi Shield icon.
 
+Level 4 too: `Assets/Scripts/Level4Data.cs`, written by `Tools/level4_design.py`, menu **Alien Game > Build Level 4**. `Tools/make_level4_art.py` makes all the lab art (floors, walls, furniture, scientists, security, the Security Chief) in `Assets/Art/Level4Pieces`.
+
 - The builder is `Assets/Editor/LevelBuilder.cs`. Rebuilding overwrites the scene, so change the data file, not the scene.
 - `Tools/level2_design.py` checks the Level 2 layout (no overlaps, nothing on roads or water, everyone can reach an exit, patrol routes on open ground), prints a text map and writes `Level2Data.cs`:
   ```
@@ -70,6 +72,21 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
 - 32 people: 18 base staff (clerks, cooks, medics, mechanics, pilots, groundskeeper), 5 sentries (2 hits), 8 patrolling soldiers (3 hits) and the General.
 - Befriend 17 to fill the meter. Played after Level 2 and the second Evolve screen (the K skill). Pressing Play in `Level3.unity` directly gives J = Wide Wave and K = Long Beam.
 
+## Level 4: Maple Ridge Labs (indoors, mini boss)
+
+- The alien hides in a supply truck and ends up **inside** the army's secret research lab. The whole 72 x 50 map is one building: rooms off two long corridors, doors between them, and **walls that block walking, sight and beams**. The story is at the top of `Tools/level4_design.py`:
+  - **Loading dock** (start, SW): crates, a forklift, dock workers. **Lobby** (S): reception, a security scanner and the main entrance (Exit C). **Cafeteria**. **Robotics & chemistry** lab.
+  - **Offices** (W), the **central atrium**, the **biology lab** (E).
+  - **Containment** (NW): specimen tanks (one of the alien's own kind floats in one) and cryo pods. **Security control** (N) with the monitor wall and the north emergency exit (Exit A). **Server room** (NE). The east emergency exit (Exit B) is at the end of the north corridor.
+- **Security has state-of-the-art gear** (stronger than the army in Levels 2-3):
+  - **Armoured patrols** (8): 4 hits, long-range visors (7-tile cone), quicker on their feet, and **stun rifles** that fire every 1.3 s. Stun bolts are fast, do 1 damage and slow the alien for 1.6 s.
+  - **Security guards** (7) on post: 3 hits, 7.5-tile visors, scan faster, stun rifles.
+  - **Security cameras** (10) on the walls sweep the rooms. Half a second in view and the lab goes into **LOCKDOWN** (the map-wide alarm: every guard hunts the alien). Cameras can't be befriended, but **any beam that hits a camera fries it** for 12 s.
+  - **The Security Chief** (mini boss) paces the atrium in a powered exosuit: 16 hits, 8.5-tile sight, a stun cannon that fires faster than the General's darts, 3-shot spreads below 2/3 health.
+- The alien **can be defeated** (8 HP at stage 4). Disguise makes it look like a scientist; Psi Shield blocks stun bolts.
+- 45 people: 29 staff (scientists, hazmat techs, technicians, office staff, dock workers, a cook), 7 security guards, 8 armoured patrols and the Security Chief. **Befriend 27** to fill the meter. It's the last level: finishing it shows "You beat the game!".
+- Played after Level 3 and the third Evolve screen (the L skill). Pressing Play in `Level4.unity` directly gives J = Wide Wave, K = Long Beam, L = Tractor Beam.
+
 ## Controls
 
 | Key | Action |
@@ -78,7 +95,7 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
 | H | Small Beam: befriends the first person in front of the alien |
 | J | skill picked on the Evolve screen (Wide Wave, Calm Hum or Friend Trap) |
 | K | skill picked on the second Evolve screen (Long Beam, Disguise or Psi Shield) |
-| L | later skill (locked) |
+| L | skill picked on the third Evolve screen (Tractor Beam or Friend Army) |
 | M | show / hide the mini map |
 | R | restart the level |
 | Tab | controls page (every key and how to play); also on the start screen |
