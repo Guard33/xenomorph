@@ -164,7 +164,7 @@ public class MenuScreen : MonoBehaviour
                        : Hud.Hover(r) ? new Color(0.19f, 0.4f, 0.23f, 0.95f) : new Color(0.14f, 0.3f, 0.17f, 0.95f);
             Hud.Panel(r, fill);
             Color tc = ok ? Color.white : new Color(1f, 1f, 1f, 0.35f);
-            Hud.Text(new Rect(r.x + 18f * k, r.y, r.width, r.height), (i + 1) + "  " + stages[i].name, 18, tc, TextAnchor.MiddleLeft);
+            Hud.Text(new Rect(r.x + 18f * k, r.y, r.width - (ok ? 36f : 90f) * k, r.height), (i + 1) + "  " + stages[i].name, 18, tc, TextAnchor.MiddleLeft);
             if (!ok) Hud.Text(new Rect(r.x, r.y, r.width - 18f * k, r.height), "soon", 13, tc, TextAnchor.MiddleRight);
             if (Hud.Clicked(r)) selected = i;
         }

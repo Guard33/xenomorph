@@ -21,6 +21,9 @@ public static class Hud
     // Width of one line of text at a font size, in screen pixels
     public static float TextWidth(string text, int size) => PixelFont.LineWidth(text, PixelFont.PixelSize(size));
 
+    // Height of text wrapped to a box width, so a box can grow to fit what it says
+    public static float TextHeight(string text, int size, float width) => PixelFont.WrappedHeight(text, PixelFont.PixelSize(size), width);
+
     public static void Fill(Rect r, Color c)
     {
         if (Event.current.type != EventType.Repaint) return;

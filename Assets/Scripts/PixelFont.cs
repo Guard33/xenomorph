@@ -108,11 +108,63 @@ public static class PixelFont
         return (lines * GlyphHeight + (lines - 1) * LineGap) * px;
     }
 
-    // Draw text inside a rect. With 'outline', a dark 1-pixel outline is drawn first.
+    // Break each line at spaces so no line is wider than maxW (a single word that is too wide stays whole)
+    public static string Wrap(string text, float px, float maxW)
+    {
+        var sb = new System.Text.StringBuilder();
+        string[] lines = text.Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (i > 0) sb.Append('\n');
+            string cur = "";
+            foreach (string word in lines[i].Split(' '))
+            {
+                string next = cur.Length == 0 ? word : cur + " " + word;
+                if (cur.Length > 0 && LineWidth(next, px) > maxW) { sb.Append(cur.TrimEnd()).Append('\n'); cur = word; }
+                else cur = next;
+            }
+            sb.Append(cur);
+        }
+        return sb.ToString();
+    }
+
+    static float WidestLine(string text, float px)
+    {
+        float w = 0f;
+        foreach (string line in text.Split('\n')) w = Mathf.Max(w, LineWidth(line, px));
+        return w;
+    }
+
+    // Wrap the text to fit inside the rect, using a smaller font pixel if it still doesn't fit.
+    // A small margin is kept on each side so the outline never touches a box's border.
+    // Text that already fits is left exactly as it was.
+    public static float Fit(string text, float px, Rect r, out string wrapped)
+    {
+        float naturalH = Height(text, px);
+        for (; ; px -= 1f)
+        {
+            float maxW = Mathf.Max(px, r.width - 4f * px);
+            wrapped = WidestLine(text, px) <= maxW ? text : Wrap(text, px, maxW);
+            bool fits = WidestLine(wrapped, px) <= maxW && Height(wrapped, px) <= Mathf.Max(r.height - 2f * px, naturalH);
+            if (fits || px <= 1f) return px;
+        }
+    }
+
+    // Height of the text once wrapped to a width (for boxes that grow to fit their text)
+    public static float WrappedHeight(string text, float px, float width)
+    {
+        float maxW = Mathf.Max(px, width - 4f * px);
+        return Height(WidestLine(text, px) <= maxW ? text : Wrap(text, px, maxW), px);
+    }
+
+    // Draw text inside a rect, wrapped (and shrunk if needed) so it stays inside.
+    // With 'outline', a dark 1-pixel outline is drawn first.
     public static void Draw(Rect r, string text, float px, Color color, TextAnchor anchor, bool outline = true)
     {
         if (Event.current.type != EventType.Repaint) return;
         if (atlas == null) Build();
+        if (string.IsNullOrEmpty(text)) return;
+        px = Fit(text, px, r, out text);
 
         string[] lines = text.ToUpperInvariant().Split('\n');
         float blockH = Height(text, px);

@@ -147,9 +147,11 @@ public class TutorialGuide : MonoBehaviour
         Hud.Use(GameSettings.UiPart.Tips);
         float k = Hud.Scale;
         // Speech bubble behind the tip so it reads over any part of the map
-        float w = Hud.TextWidth(text, 18) + 48f * k, h = 46f * k;
+        // Never wider than the window; a long tip wraps onto two lines and the bubble gets taller
+        float w = Mathf.Min(Hud.TextWidth(text, 18) + 48f * k, Screen.width - 24f * k);
+        float h = Mathf.Max(46f * k, Hud.TextHeight(text, 18, w - 24f * k) + 26f * k);
         Rect bubble = new Rect((Screen.width - w) / 2f, 12f * k, w, h);
         Hud.Bubble(bubble, a);
-        PixelFont.Draw(bubble, text, PixelFont.PixelSize(18), new Color(0.17f, 0.12f, 0.17f, a), TextAnchor.MiddleCenter, false);
+        PixelFont.Draw(new Rect(bubble.x + 12f * k, bubble.y, w - 24f * k, h), text, PixelFont.PixelSize(18), new Color(0.17f, 0.12f, 0.17f, a), TextAnchor.MiddleCenter, false);
     }
 }
