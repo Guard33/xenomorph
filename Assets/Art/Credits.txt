@@ -49,6 +49,28 @@ Art/Audio (found by Talia, from her talia-level1-audio branch):
   freesound_community-wow.mp3,
   floraphonic-teenage-girl-says-yay.mp3  - a person is befriended (alternates)
   freesound_alarm 1.wav, ...-gasp-7063.mp3 - a lookout/sentry rings the alarm
-  Sources: Freesound / Pixabay. Each sound's licence and author still need to be checked
-  and written here before this is merged to main (the repo is public).
   The Level Builder hooks the sounds up for every level.
+
+SOUND CREDITS
+All from Pixabay (https://pixabay.com/sound-effects/), under the Pixabay Content License:
+free to use in games, credit not required but given here. Found by Talia.
+  - Lasergun (35817) - the beams
+    https://pixabay.com/sound-effects/film-special-effects-lasergun-35817/
+  - Footsteps in mud (68694) - alien footsteps
+    https://pixabay.com/sound-effects/household-footsteps-mud-68694/
+  - "Wow" (43887) - a person is befriended
+    https://pixabay.com/sound-effects/people-056022-quotwowquot-43887/
+  - Teenage girl says "yay" (185316, by floraphonic) - a person is befriended
+    https://pixabay.com/sound-effects/film-special-effects-teenage-girl-says-yay-185316/
+  - Gasp (7063) - a lookout or sentry raises the alarm
+    https://pixabay.com/sound-effects/people-gasp-7063/
+  - Facility siren, loopable (100687) - the alarm
+    https://pixabay.com/sound-effects/city-facility-siren-loopable-100687/
+  - Mouse click (351398) - menu buttons
+    https://pixabay.com/sound-effects/film-special-effects-mouse-click-351398/
+  - Level up (191997)
+    https://pixabay.com/sound-effects/film-special-effects-level-up-191997/
+
+Made in code (no files, nothing to license): the alien mother's voice in the intro cutscene,
+the party music and the dash whoosh (Assets/Scripts/Synth.cs). The party room and disco ball
+are drawn by Tools/make_party_art.py.

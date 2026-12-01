@@ -108,6 +108,8 @@ All assets were found or made by **Talia**.
 - **Town Folk Sprites** by freezepops (CC0).
 - **Military sprites** made by Talia.
 - **Alien sprite** found by Talia.
+- **Sound effects** from [Pixabay](https://pixabay.com/sound-effects/) (Pixabay Content License), found by Talia: [lasergun](https://pixabay.com/sound-effects/film-special-effects-lasergun-35817/), [footsteps in mud](https://pixabay.com/sound-effects/household-footsteps-mud-68694/), ["wow"](https://pixabay.com/sound-effects/people-056022-quotwowquot-43887/), ["yay"](https://pixabay.com/sound-effects/film-special-effects-teenage-girl-says-yay-185316/), [gasp](https://pixabay.com/sound-effects/people-gasp-7063/), [facility siren](https://pixabay.com/sound-effects/city-facility-siren-loopable-100687/), [mouse click](https://pixabay.com/sound-effects/film-special-effects-mouse-click-351398/), [level up](https://pixabay.com/sound-effects/film-special-effects-level-up-191997/).
+- **Made in code:** the alien mother's voice, the party music and the dash whoosh (`Assets/Scripts/Synth.cs`).
 
 Full list: [Assets/Art/Credits.txt](Assets/Art/Credits.txt).
 
