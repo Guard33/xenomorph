@@ -50,6 +50,7 @@ public class MenuScreen : MonoBehaviour
     {
         if (kind == Kind.Start && !CutScene.Played && Application.CanStreamedLevelBeLoaded("CutScene"))
             SceneManager.LoadScene("CutScene");
+        if (kind == Kind.GameOver) GameOverTips.Build();   // hint tips for what went wrong
     }
 
     void Update()
@@ -75,6 +76,7 @@ public class MenuScreen : MonoBehaviour
             return;
         }
         if (kb.tabKey.wasPressedThisFrame) { PlayButtonSound(); showControls = true; return; }
+        if (kind == Kind.GameOver && kb.tKey.wasPressedThisFrame) { PlayButtonSound(); GameOverTips.Next(); return; }
         if (kind == Kind.Start && kb.sKey.wasPressedThisFrame) { PlayButtonSound(); stageSelect = true; return; }
         if (kind == Kind.Start && kb.bKey.wasPressedThisFrame) { PlayButtonSound(); scores.Open = true; return; }
         if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.rKey.wasPressedThisFrame) { PlayButtonSound(); Play(); }
@@ -134,7 +136,16 @@ public class MenuScreen : MonoBehaviour
 
         // The start screen has 5 buttons, so they are a little smaller there
         float bw = 260f * k, bh = (start ? 44f : 56f) * k, gap = (start ? 10f : 18f) * k;
-        float bx = (W - bw) / 2f, by = start ? H * 0.47f : H * 0.52f;
+        float bx = (W - bw) / 2f, by = H * 0.47f;
+        if (!start)
+        {
+            // Game over: a tip box under the result, the buttons below it
+            float tw = 700f * k, th = 130f * k;
+            string close = GameOverTips.CloseCall;
+            if (close != null) Hud.Text(new Rect(0, by - 6f * k, W, 22f * k), close, 15, new Color(1f, 0.85f, 0.35f));
+            GameOverTips.Draw(new Rect((W - tw) / 2f, by + 22f * k, tw, th));
+            by += th + 44f * k;
+        }
         if (Hud.Button(new Rect(bx, by, bw, bh), start ? "Start" : "Try again", 20)) { PlayButtonSound(); Play(); }
         if (start)
         {
@@ -152,6 +163,8 @@ public class MenuScreen : MonoBehaviour
             Hud.Text(new Rect(0, H * 0.79f, W, 24f * k), start ? "Press Enter to start" : "Press Enter to try again", 14, new Color(1f, 1f, 1f, 0.85f));
         if (start)
             Hud.Text(new Rect(0, H * 0.87f, W, 24f * k), "Enter start   S stage select   B scores   Tab controls   Esc quit", 13, new Color(1f, 1f, 1f, 0.7f));
+        else
+            Hud.Text(new Rect(0, H * 0.87f, W, 24f * k), "Enter try again   T next tip   Esc main menu", 13, new Color(1f, 1f, 1f, 0.7f));
     }
 
     void DrawStageSelect()
@@ -224,4 +237,6 @@ public static class GameResult
     public static int Friends;
     public static int Escaped;
     public static int Needed = 10;
+    public static bool KnockedOut;           // lost because the alien was knocked out (not escapes)
+    public static int BestCombo;             // longest combo in the lost run
 }
