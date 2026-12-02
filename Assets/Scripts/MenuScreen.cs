@@ -140,7 +140,8 @@ public class MenuScreen : MonoBehaviour
         if (!start)
         {
             // Game over: a tip box under the result, the buttons below it
-            float tw = 700f * k, th = 130f * k;
+            // tall enough for a 3-line tip at full size on every window (at 900p tips wrap to 3 lines)
+            float tw = 700f * k, th = 158f * k;
             string close = GameOverTips.CloseCall;
             if (close != null) Hud.Text(new Rect(0, by - 6f * k, W, 22f * k), close, 15, new Color(1f, 0.85f, 0.35f));
             GameOverTips.Draw(new Rect((W - tw) / 2f, by + 22f * k, tw, th));
@@ -158,13 +159,18 @@ public class MenuScreen : MonoBehaviour
         }
         if (Hud.Button(new Rect(bx, by + bh + gap, bw, bh), start ? "Quit" : "Main menu", 20)) { PlayButtonSound(); Back(); }
 
+        // The two hint lines go under the last button, never on top of it (the game over tip box
+        // pushes the buttons down, which on a small window reaches the usual spot for these lines)
+        float lastButton = by + 2f * bh + gap;
+        float blinkY = Mathf.Max(H * 0.79f, lastButton + 8f * k);
+        float keysY = Mathf.Max(H * 0.87f, blinkY + 30f * k);
         bool blink = Mathf.Repeat(Time.unscaledTime, 1.2f) < 0.8f;
         if (blink)
-            Hud.Text(new Rect(0, H * 0.79f, W, 24f * k), start ? "Press Enter to start" : "Press Enter to try again", 14, new Color(1f, 1f, 1f, 0.85f));
+            Hud.Text(new Rect(0, blinkY, W, 24f * k), start ? "Press Enter to start" : "Press Enter to try again", 14, new Color(1f, 1f, 1f, 0.85f));
         if (start)
-            Hud.Text(new Rect(0, H * 0.87f, W, 24f * k), "Enter start   S stage select   B scores   Tab controls   Esc quit", 13, new Color(1f, 1f, 1f, 0.7f));
+            Hud.Text(new Rect(0, keysY, W, 24f * k), "Enter start   S stage select   B scores   Tab controls   Esc quit", 13, new Color(1f, 1f, 1f, 0.7f));
         else
-            Hud.Text(new Rect(0, H * 0.87f, W, 24f * k), "Enter try again   T next tip   Esc main menu", 13, new Color(1f, 1f, 1f, 0.7f));
+            Hud.Text(new Rect(0, keysY, W, 24f * k), "Enter try again   T next tip   Esc main menu", 13, new Color(1f, 1f, 1f, 0.7f));
     }
 
     void DrawStageSelect()
