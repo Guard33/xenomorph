@@ -173,6 +173,8 @@ public class LevelManager : MonoBehaviour
         GameResult.Escaped = escaped;
         GameResult.Needed = friendsNeeded;
         GameResult.Scene = SceneManager.GetActiveScene().name;
+        GameResult.KnockedOut = alien != null && alien.IsDead;   // for the game over tips
+        GameResult.BestCombo = bestCombo;
         Invoke(nameof(ShowGameOver), 1.5f);
     }
 
