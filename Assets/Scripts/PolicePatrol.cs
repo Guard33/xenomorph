@@ -57,12 +57,19 @@ public class PolicePatrol : MonoBehaviour
         path = null;
     }
 
+    // Guards on every level move and shoot this much faster than the speeds saved in the scenes
+    public const float SpeedBoost = 1.3f;
+    public const float FireBoost = 1.3f;
+
     void Awake()
     {
         civ = GetComponent<Civilian>();
         civ.holdsPosition = true;
         WhistlesBlown = 0;
         DartsFired = 0;
+        walkSpeed *= SpeedBoost;
+        runSpeed *= SpeedBoost;
+        fireInterval /= FireBoost;
     }
 
     void Start()
