@@ -79,13 +79,15 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
   - **Offices** (W), the **central atrium**, the **biology lab** (E).
   - **Containment** (NW): specimen tanks (one of the alien's own kind floats in one) and cryo pods. **Security control** (N) with the monitor wall and the north emergency exit (Exit A). **Server room** (NE). The east emergency exit (Exit B) is at the end of the north corridor.
 - **Security has state-of-the-art gear** (stronger than the army in Levels 2-3):
-  - **Armoured patrols** (8): 4 hits, long-range visors (7-tile cone), quicker on their feet, and **stun rifles** that fire every 1.3 s. Stun bolts are fast, do 1 damage and slow the alien for 1.6 s.
+  - **Armoured patrols** (8): 4 hits, long-range visors (7-tile cone), quicker on their feet, and **stun rifles** that fire every 1 s. Stun bolts are fast, do 1 damage and slow the alien for 1.6 s.
   - **Security guards** (7) on post: 3 hits, 7.5-tile visors, scan faster, stun rifles.
   - **Security cameras** (10) on the walls sweep the rooms. Half a second in view and the lab goes into **LOCKDOWN** (the map-wide alarm: every guard hunts the alien). Cameras can't be befriended, but **any beam that hits a camera fries it** for 12 s.
   - **The Security Chief** (mini boss) paces the atrium in a powered exosuit: 16 hits, 8.5-tile sight, a stun cannon that fires faster than the General's darts, 3-shot spreads below 2/3 health.
 - The alien **can be defeated** (8 HP at stage 4). Disguise makes it look like a scientist; Psi Shield blocks stun bolts.
 - 45 people: 29 staff (scientists, hazmat techs, technicians, office staff, dock workers, a cook), 7 security guards, 8 armoured patrols and the Security Chief. **Befriend 27** to fill the meter. It's the last level: finishing it shows "You beat the game!".
 - Played after Level 3 and the third Evolve screen (the L skill). Pressing Play in `Level4.unity` directly gives J = Wide Wave, K = Long Beam, L = Tractor Beam.
+
+Guards on every level (police, soldiers, sentries, lab security) move and shoot 1.3x faster than the values saved in the scenes: `PolicePatrol.SpeedBoost` and `FireBoost`, applied when each guard spawns. The two mini bosses are not changed.
 
 ## Controls
 

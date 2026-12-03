@@ -42,6 +42,7 @@ public class TownLookout : MonoBehaviour
         civ = GetComponent<Civilian>();
         civ.holdsPosition = true;
         AlarmsRung = 0;
+        fireInterval /= PolicePatrol.FireBoost;   // sentries shoot 1.3x faster too
     }
 
     void Start()
