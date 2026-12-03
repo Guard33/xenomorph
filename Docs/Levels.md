@@ -14,7 +14,7 @@ Levels are generated, not hand-edited. Each level's map (ground, roads, objects,
 
 Level 3 works the same way: `Assets/Scripts/Level3Data.cs`, written by `Tools/level3_design.py`, menu **Alien Game > Build Level 3**. `Tools/make_level3_art.py` makes the General sprite and the Psi Shield icon.
 
-Level 4 too: `Assets/Scripts/Level4Data.cs`, written by `Tools/level4_design.py`, menu **Alien Game > Build Level 4**. `Tools/make_level4_art.py` makes all the lab art (floors, walls, furniture, scientists, security, the Security Chief) in `Assets/Art/Level4Pieces`.
+Level 4 too: `Assets/Scripts/Level4Data.cs`, written by `Tools/level4_design.py`, menu **Alien Game > Build Level 4**. `Tools/make_level4_art.py` makes all the lab art (floors, walls, furniture, scientists, security, the Security Chief) in `Assets/Art/Level4Pieces`. `Tools/make_cover_art.py` draws the cover from the bosses' charged shots: rubble for Level 3, barricades and tipped tables for Level 4.
 
 - The builder is `Assets/Editor/LevelBuilder.cs`. Rebuilding overwrites the scene, so change the data file, not the scene.
 - `Tools/level2_design.py` checks the Level 2 layout (no overlaps, nothing on roads or water, everyone can reach an exit, patrol routes on open ground), prints a text map and writes `Level2Data.cs`:
@@ -68,6 +68,8 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
   - He sees in a cone 7.5 tiles long and shoots tranquilliser darts (1 damage each). Buildings stop darts and block his view.
   - Below 2/3 health he sounds the base alarm and fires 3-dart spreads; below 1/3 he alarms again and fires faster.
   - Disguise hides the alien from him; Psi Shield blocks his darts.
+  - **Charged shot**: every 8 s (6.5 s in phase 2, 5 s in phase 3) while he can see the alien, he stops and charges for 1.5 s. A **red line** shows where it will go; it follows the alien, then **locks** for the last 0.45 s (turns white and flashes). Then a big blast flies down the line and does **3 damage**. Step out of the line or duck behind cover. An EMP fizzles the charge; Psi Shield blocks it.
+  - **Rubble** (8 piles of broken concrete and brick on the parade field) is cover: it blocks walking, sight and every shot, so the red line stops short at it.
 - The alien **can be defeated** in this level (7 HP at stage 3). Game over says the General's darts knocked it out.
 - 32 people: 18 base staff (clerks, cooks, medics, mechanics, pilots, groundskeeper), 5 sentries (2 hits), 8 patrolling soldiers (3 hits) and the General.
 - Befriend 17 to fill the meter. Played after Level 2 and the second Evolve screen (the K skill). Pressing Play in `Level3.unity` directly gives J = Wide Wave and K = Long Beam.
@@ -82,7 +84,8 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
   - **Armoured patrols** (8): 4 hits, long-range visors (7-tile cone), quicker on their feet, and **stun rifles** that fire every 1 s. Stun bolts are fast, do 1 damage and slow the alien for 1.6 s.
   - **Security guards** (7) on post: 3 hits, 7.5-tile visors, scan faster, stun rifles.
   - **Security cameras** (10) on the walls sweep the rooms. Half a second in view and the lab goes into **LOCKDOWN** (the map-wide alarm: every guard hunts the alien). Cameras can't be befriended, but **any beam that hits a camera fries it** for 12 s.
-  - **The Security Chief** (mini boss) paces the atrium in a powered exosuit: 16 hits, 8.5-tile sight, a stun cannon that fires faster than the General's darts, 3-shot spreads below 2/3 health.
+  - **The Security Chief** (mini boss) paces the atrium in a powered exosuit: 16 hits, 8.5-tile sight, a stun cannon that fires faster than the General's darts, 3-shot spreads below 2/3 health. He has the same **charged shot** as the General (3 damage), charging a little faster (1.25 s) and more often.
+  - **Cover** in the atrium: 10 steel security barricades and lab tables knocked on their side, inside and outside his loop. They block walking, sight and shots.
 - The alien **can be defeated** (8 HP at stage 4). Disguise makes it look like a scientist; Psi Shield blocks stun bolts.
 - 45 people: 29 staff (scientists, hazmat techs, technicians, office staff, dock workers, a cook), 7 security guards, 8 armoured patrols and the Security Chief. **Befriend 27** to fill the meter. It's the last level: finishing it shows "You beat the game!".
 - Played after Level 3 and the third Evolve screen (the L skill). Pressing Play in `Level4.unity` directly gives J = Wide Wave, K = Long Beam, L = Tractor Beam.

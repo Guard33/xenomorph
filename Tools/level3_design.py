@@ -95,6 +95,10 @@ M("command_building", 50, 12, 4, 4, "building"); M("command_building", 70, 12, 4
 M("bunker", 58, 13, 4, 2, "vehicle")                      # command bunker behind the field
 O("flagpole", 64, 18, 1, 3, "lamp")                         # colours at the head of the parade field
 for (x, y) in [(55, 19), (73, 19), (55, 28), (73, 28)]: flood(x, y)
+# Rubble on the parade field (shelling from an old exercise, never cleared): cover from the General's
+# charged shot. It blocks walking, sight and shots, so ducking behind a pile breaks his aim.
+for (i, (x, y)) in enumerate([(57, 21), (62, 21), (68, 21), (59, 27), (65, 27), (70, 27), (55, 25), (72, 23)]):
+    O("rubble_%d" % (i % 2 + 1), x, y, 2, 1, "vehicle")
 
 # --- Cemetery (NE): rows of headstones, a memorial flag, trees along the sides
 O("flagpole", 84, 5, 1, 3, "lamp")

@@ -103,6 +103,10 @@ for (x, y) in [(20, 18), (51, 18), (20, 31), (51, 31)]: O("potted_plant", x, y, 
 O("cryo_pod", 35, 23, 1, 2, "vehicle"); O("cryo_pod", 36, 23, 1, 2, "vehicle")
 O("hazard_floor", 31, 25, 2, 1, "deco"); O("hazard_floor", 39, 25, 2, 1, "deco")
 cam(30, 18); cam(45, 18)
+# Cover from the Security Chief's charged shot: steel security barricades and lab tables knocked on
+# their side, inside and outside his loop. They block walking, sight and shots.
+for (i, (x, y)) in enumerate([(26, 23), (43, 23), (28, 26), (41, 26), (25, 19), (33, 19), (40, 19), (24, 30), (33, 30), (42, 30)]):
+    O("lab_barricade" if i % 2 == 0 else "tipped_table", x, y, 2, 1, "vehicle")
 # Biology lab (E)
 for y in (20, 24, 28):
     for x in (54, 57, 64, 67): O("lab_bench", x, y, 2, 1, "fence")

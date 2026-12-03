@@ -109,6 +109,43 @@ public static class Synth
         return party;
     }
 
+    // The bosses' charge-up: a rising, faster-wobbling whine that lasts exactly the charge time
+    public static AudioClip ChargeUp(float seconds)
+    {
+        int n = (int)(Rate * seconds);
+        float[] d = new float[n];
+        float phase = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float u = (float)i / n, t = (float)i / Rate;
+            float f = Mathf.Lerp(180f, 900f, u * u) * (1f + 0.04f * Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(6f, 30f, u) * t));
+            phase += f / Rate;
+            float sq = Mathf.Repeat(phase, 1f) < 0.5f ? 1f : -1f;
+            d[i] = (0.6f * Mathf.Sin(2f * Mathf.PI * phase) + 0.15f * sq) * Mathf.Min(1f, u * 6f) * Mathf.Lerp(0.35f, 0.8f, u);
+        }
+        return Make("boss_charge", d);
+    }
+
+    static AudioClip blast;
+    // The charged shot going off: a deep boom with a crackle on top
+    public static AudioClip Blast()
+    {
+        if (blast != null) return blast;
+        int n = (int)(Rate * 0.5f);
+        float[] d = new float[n];
+        System.Random rng = new System.Random(9);
+        float phase = 0f, lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float u = (float)i / n;
+            phase += Mathf.Lerp(120f, 35f, Mathf.Sqrt(u)) / Rate;
+            lp += 0.3f * ((float)rng.NextDouble() * 2f - 1f - lp);
+            d[i] = (0.75f * Mathf.Sin(2f * Mathf.PI * phase) + 0.45f * lp) * Mathf.Pow(1f - u, 1.8f);
+        }
+        blast = Make("boss_blast", d);
+        return blast;
+    }
+
     public static AudioClip Whoosh()
     {
         if (whoosh != null) return whoosh;
