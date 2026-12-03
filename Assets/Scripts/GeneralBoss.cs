@@ -310,8 +310,12 @@ public class Dart : MonoBehaviour
         return d;
     }
 
+    // Every dart and stun bolt flies this much faster than the speed its shooter asks for
+    public const float SpeedBoost = 1.25f;
+
     public static Dart Spawn(Vector2 from, Vector2 dir, float speed, string reason = null)
     {
+        speed *= SpeedBoost;
         GameObject go = new GameObject("Dart");
         go.transform.position = from + dir * 0.6f;
         go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
