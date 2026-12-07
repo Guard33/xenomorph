@@ -10,7 +10,8 @@ using UnityEngine.InputSystem;
 // (Long Beam, Disguise or Psi Shield), after Level 3 an L skill (Tractor Beam or Friend Army).
 // Every evolution also makes the alien stronger: +1 max HP, a longer beam and a bit more speed.
 // Stage sprites: put the frames for stage N in Assets/Resources/Alien/stageN/ and that level
-// uses them automatically (e.g. stage2 for Level 2). Until then the slime is drawn a little bigger.
+// uses them automatically (stage2 for Level 2, stage3 for Level 3). A level with no model of its own
+// borrows the one before it, drawn a little bigger (Level 4 uses stage3).
 [RequireComponent(typeof(Rigidbody2D))]
 public class AlienPlayer : MonoBehaviour
 {
