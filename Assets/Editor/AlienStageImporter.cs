@@ -20,8 +20,10 @@ public class AlienStageImporter : AssetPostprocessor
         TextureImporterSettings s = new TextureImporterSettings();
         ti.ReadTextureSettings(s);
         s.spriteAlignment = (int)SpriteAlignment.Custom;
-        // The slime's feet are 8 pixels below its centre; put this drawing's bottom edge there too.
-        s.spritePivot = new Vector2(0.5f, 8f / 32f);
+        // The slime's feet are 8 pixels below its centre; put this drawing's bottom edge there too
+        // (8 pixels whatever the frame's height: stage 2 frames are 32 tall, stage 3 frames 43).
+        ti.GetSourceTextureWidthAndHeight(out int w, out int h);
+        s.spritePivot = new Vector2(0.5f, 8f / Mathf.Max(8, h));
         s.spriteMeshType = SpriteMeshType.FullRect;
         ti.SetTextureSettings(s);
     }

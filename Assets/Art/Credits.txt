@@ -43,6 +43,11 @@ Art/Level4Pieces:
 Art/Alien:
   alien_idle_0/1 - green slime alien (2-frame idle bounce). Found by Talia.
 
+Resources/Alien (the alien's later evolutions, from sprite sheets the team supplied):
+  stage2/idle_0-5, walk_0-5 - Level 2 alien (24 x 32 frames)
+  stage3/idle_0-5, walk_0-5 - Level 3 alien, the final form with its two little heads (38 x 43 frames);
+                              Level 4 uses it drawn a little bigger
+
 Art/Audio (found by Talia, from her talia-level1-audio branch):
   freesound_beam.wav                     - every beam (Small Beam, Wide Wave, Long Beam)
   freesound_community-walking-...mp3     - alien footsteps (loops while moving)
