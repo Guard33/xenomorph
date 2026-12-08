@@ -280,9 +280,13 @@ public class Civilian : MonoBehaviour
 
     // A beam (or trap) hits this person. Most people are befriended at once;
     // tough people (police) need several hits. Returns true if they are befriended.
+    // Bosses wear armour: no single hit does more than this to them, however many bonuses stack
+    public const int BossMaxDamagePerHit = 2;
+
     public bool Hit(int damage = 1)
     {
         if (gone) return false;
+        if (GetComponent<GeneralBoss>() != null) damage = Mathf.Min(damage, BossMaxDamagePerHit);
         hits += damage;
         if (hits >= toughness)
         {

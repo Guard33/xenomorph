@@ -64,10 +64,10 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
   - **Cantonment**: barracks rows around a quad, dining hall, gym. **Clinic** with a helipad. **Training range**.
   - **HQ** facing the **parade field** (flagpole), flag offices, command centre, bunker. **Cemetery** (NE): rows of headstones.
   - **Motor pool** (fenced yard, vehicles in rows), **ammunition supply point** (own fence, bunkers between berms), **airfield** (hangars, apron, control tower, helipads, fuel, runway). Exit B is the east gate.
-- **The General** (mini boss) paces the parade field. Drawn at 2x, 12 hits, health bar at the top of the screen.
+- **The General** (mini boss) paces the parade field. Drawn at 2x, 12 hits, health bar at the top of the screen. Bosses wear armour: no single hit does more than 2 damage.
   - He sees in a cone 7.5 tiles long and shoots tranquilliser darts (1 damage each). Buildings stop darts and block his view.
   - Below 2/3 health he sounds the base alarm and fires 3-dart spreads; below 1/3 he alarms again and fires faster.
-  - Disguise hides the alien from him; Psi Shield blocks his darts.
+  - Disguise hides the alien from him; Psi Shield soaks his darts (up to 3 hearts).
   - **Charged shot**: every 8 s (6.5 s in phase 2, 5 s in phase 3) while he can see the alien, he stops and charges for 1.5 s. A **red line** shows where it will go; it follows the alien, then **locks** for the last 0.45 s (turns white and flashes). Then a big blast flies down the line and does **3 damage**. Step out of the line or duck behind cover. An EMP fizzles the charge; Psi Shield blocks it.
   - **Rubble** (8 piles of broken concrete and brick on the parade field) is cover: it blocks walking, sight and every shot, so the red line stops short at it.
 - The alien **can be defeated** in this level (7 HP at stage 3). Game over says the General's darts knocked it out.

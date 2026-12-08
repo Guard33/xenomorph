@@ -52,7 +52,7 @@ public static class GameOverTips
                 Add("A red line shows where the boss's charged shot goes. Step out of it or hide behind cover.");
             if (reason.Contains("General") || reason.Contains("Chief"))
                 Add("Beam the boss from behind cover, then press Q to dash away when he fires.");
-            if (Has("psi_shield")) Add("Psi Shield (K) blocks all damage for 10 seconds. Turn it on before you get close to the guards.");
+            if (Has("psi_shield")) Add("Psi Shield (K) soaks 3 hearts of damage for 10 seconds, then shatters. Turn it on before you get close.");
             if (Has("blink")) Add("Blink (K) teleports you 4 tiles. Use it to dodge darts.");
             if (Has("disguise")) Add("Disguise (K) makes you look human for 5 seconds. Guards and cameras will not notice you.");
             if (Has("emp_burst")) Add("EMP Burst (L) fries cameras and jams guards for 5 seconds.");
@@ -67,7 +67,7 @@ public static class GameOverTips
             if (Has("friend_trap")) Add("Put a Friend Trap (J) on the road to an exit. Runners walk right into it.");
             if (Has("calm_hum")) Add("Calm Hum (J) stops panic around you. Use it as soon as people start to run.");
             if (Has("lure_beacon")) Add("Lure Beacon (J) pulls calm people to a glowing orb. Gather a crowd, then beam them.");
-            if (Has("wide_wave")) Add("Wide Wave (J) hits 3 people at once. Save it for groups.");
+            if (Has("wide_wave")) Add("Wide Wave (J) hits 3 different people at once. Save it for groups.");
             if (Has("friend_army")) Add("Friend Army (L) blocks an exit for 8 seconds. Use it on the busiest exit.");
             if (Has("tractor_beam")) Add("Tractor Beam (L) pulls everyone near you in. Use it in a crowd.");
             Add("Your beam reaches further than people can notice you. Beam them before you get too close.");

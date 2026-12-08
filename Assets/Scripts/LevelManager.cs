@@ -276,7 +276,7 @@ public class LevelManager : MonoBehaviour
         // Wooden board behind the stats so they stand out from the map
         float tx = 24f * k;
         float boardW = Mathf.Max(Hud.TextWidth(friendsLine, 15), Hud.TextWidth(escapedLine, 15)) + 32f * k;
-        if (showHp) boardW = Mathf.Max(boardW, alien.maxHp * 5 * u + 22f * k);
+        if (showHp) boardW = Mathf.Max(boardW, (alien.maxHp + (alien.Shielded ? AlienPlayer.ShieldMaxHp + 1 : 0)) * 5 * u + 22f * k);
         Hud.Board(new Rect(10f * k, 8f * k, boardW, (showHp ? 86f : 68f) * k));
         BoardBottom = (8f + (showHp ? 86f : 68f)) * k;
         Hud.Text(new Rect(tx, 16f * k, 400f * k, 20f * k), friendsLine, 15, Color.white, TextAnchor.MiddleLeft);
@@ -284,8 +284,14 @@ public class LevelManager : MonoBehaviour
 
         // HP under the score, only when it matters
         if (showHp)
+        {
             for (int i = 0; i < alien.maxHp; i++)
                 Hud.Fill(new Rect(tx + i * 5 * u, 64f * k, 4 * u, 4 * u), i < alien.Hp ? new Color(0.95f, 0.3f, 0.35f) : new Color(0f, 0f, 0f, 0.35f));
+            // Psi Shield: its 3 hearts of protection in purple after a small gap
+            if (alien.Shielded)
+                for (int i = 0; i < AlienPlayer.ShieldMaxHp; i++)
+                    Hud.Fill(new Rect(tx + (alien.maxHp + 1 + i) * 5 * u, 64f * k, 4 * u, 4 * u), i < alien.ShieldHp ? new Color(0.75f, 0.5f, 1f) : new Color(0f, 0f, 0f, 0.35f));
+        }
 
         // Bottom-left: friendship meter (pixel bar)
         Hud.Use(GameSettings.UiPart.Meter);

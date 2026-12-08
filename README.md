@@ -36,8 +36,8 @@ The alien starts with **H: Small Beam** and picks one new skill on the Evolve sc
 | Key | Choices |
 |---|---|
 | H | Small Beam: befriend the first person in front of you |
-| J | **Wide Wave**: 3 beams in a fan · **Calm Hum**: nearby people stop panicking and guards can't raise the alarm · **Friend Trap**: a trap that befriends everyone near it when someone walks by · **Lure Beacon**: a glowing orb that draws people in, calm |
-| K | **Long Beam**: 2 hits, double range, through people · **Disguise**: look like a soldier, nobody notices · **Psi Shield**: 10 s field that blocks all hits and gives other skills +1 damage · **Blink**: teleport 4 tiles, dodge darts |
+| J | **Wide Wave**: 3 beams in a fan, one hit per person · **Calm Hum**: nearby people stop panicking and guards can't raise the alarm · **Friend Trap**: a trap that befriends everyone near it when someone walks by · **Lure Beacon**: a glowing orb that draws people in, calm |
+| K | **Long Beam**: 2 hits, double range, through people · **Disguise**: look like a soldier, nobody notices · **Psi Shield**: 10 s field that soaks 3 hearts of damage and gives other skills +1 damage · **Blink**: teleport 4 tiles, dodge darts |
 | L | **Tractor Beam**: pull everyone nearby in, 1 hit each · **Friend Army**: your friends block the nearest exit for 8 s · **EMP Burst**: fry cameras and jam guards for 5 s |
 
 Everyone also has **Q: Dash** from the start: a quick rush 4 tiles the way the alien faces (stops at walls and people, 2.5 s cooldown).

@@ -8,7 +8,8 @@ using UnityEngine;
 //   Phase 1 (full health)  one dart every 2.2 s
 //   Phase 2 (below 2/3)    sounds the base alarm, then 3-dart spreads every 1.8 s
 //   Phase 3 (below 1/3)    sounds the alarm again, faster spreads every 1.3 s
-// Disguise hides the alien from him; the Psi Shield blocks his darts.
+// Disguise hides the alien from him; the Psi Shield soaks his darts (up to 3 hearts).
+// Armour: no single hit does more than 2 damage to a boss (Civilian.BossMaxDamagePerHit).
 [RequireComponent(typeof(Civilian))]
 public class GeneralBoss : MonoBehaviour
 {
