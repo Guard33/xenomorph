@@ -79,6 +79,16 @@ public static class RoadNetwork
             distToExit[i] = CostMap(exits[i]);
     }
 
+    // Something on these tiles was destroyed (breakable cover): they can be walked, seen and shot through now
+    public static void Open(IEnumerable<Vector2Int> tiles)
+    {
+        Build();
+        foreach (Vector2Int t in tiles)
+            if (InMap(t)) { blocked[t.x, t.y] = false; sightBlocked[t.x, t.y] = false; }
+        Vector2Int[] exits = Exits;
+        for (int i = 0; i < exits.Length; i++) distToExit[i] = CostMap(exits[i]);   // runners can use the new gap
+    }
+
     // Cost to reach one exit from every tile (Dijkstra from the exit)
     static float[,] CostMap(Vector2Int exit)
     {

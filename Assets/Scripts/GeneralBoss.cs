@@ -10,6 +10,8 @@ using UnityEngine;
 //   Phase 3 (below 1/3)    sounds the alarm again, faster spreads every 1.3 s
 // Disguise hides the alien from him; the Psi Shield soaks his darts (up to 3 hearts).
 // Armour: no single hit does more than 2 damage to a boss (Civilian.BossMaxDamagePerHit).
+// Level 4's Security Chief (hiTech) is different: 2 phases (OVERDRIVE below half health), an exosuit
+// dash that rams for 2, and once hurt he keeps every guard told where the alien is.
 [RequireComponent(typeof(Civilian))]
 public class GeneralBoss : MonoBehaviour
 {
@@ -74,7 +76,8 @@ public class GeneralBoss : MonoBehaviour
 
     void Update()
     {
-        if (!civ.CanBeBefriended || (alien != null && alien.IsDead)) CancelCharge();
+        if (!civ.CanBeBefriended || (alien != null && alien.IsDead)) { CancelCharge(); CancelDash(); }
+        if (!civ.CanBeBefriended && sr != null && sr.color != Color.white) sr.color = Color.white;
         if (!civ.CanBeBefriended)
         {
             if (cone != null) cone.Visible = false;
@@ -90,6 +93,7 @@ public class GeneralBoss : MonoBehaviour
         if (jammed > 0f)
         {
             CancelCharge();   // EMP Burst fizzles the charge
+            CancelDash();     // and stalls the exosuit
             jammed -= Time.deltaTime;
             cone.Visible = false;
             mark.text = "?";
@@ -98,19 +102,32 @@ public class GeneralBoss : MonoBehaviour
         }
         cone.Visible = true;
 
-        // Phase changes: sound the base alarm
-        int phase = Health01 > 0.67f ? 1 : Health01 > 0.34f ? 2 : 3;
+        // Phase changes: sound the base alarm. The General has 3 phases; the Security Chief has 2
+        // (below half health his exosuit goes into OVERDRIVE).
+        int phase = hiTech ? (Health01 > 0.5f ? 1 : 2) : Health01 > 0.67f ? 1 : Health01 > 0.34f ? 2 : 3;
         if (phase > Phase)
         {
             Phase = phase;
             fireTimer = 0.8f;
+            dashCooldown = Mathf.Min(dashCooldown, 1f);   // overdrive opens with a dash
             Civilian.AlertAround(transform.position, alarmRadius);
-            if (alien != null) BaseAlarm.Raise(alien.transform.position, title + ": \"Sound the alarm!\"");
-            if (LevelManager.Instance != null)
-                LevelManager.Instance.Flash(Phase == 2 ? title + ": \"Sound the alarm!\"" : title + ": \"All units, stop that alien!\"", 2.5f);
+            string line = hiTech ? title + ": \"Exosuit to OVERDRIVE!\""
+                        : Phase == 2 ? title + ": \"Sound the alarm!\"" : title + ": \"All units, stop that alien!\"";
+            if (alien != null) BaseAlarm.Raise(alien.transform.position, line);
+            if (LevelManager.Instance != null) LevelManager.Instance.Flash(line, 2.5f);
         }
 
+        if (hiTech) CallGuards();
+
         bool sees = alien != null && !alien.IsDead && !AlienPlayer.Disguised && cone.Sees(alien.transform.position);
+
+        // Security Chief: the exosuit dash (once started it plays out)
+        if (dashStage > 0) { UpdateDash(); return; }
+        if (hiTech && sees && charging <= 0f)
+        {
+            dashCooldown -= Time.deltaTime;
+            if (dashCooldown <= 0f && Vector2.Distance(alien.transform.position, transform.position) < DashRange && StartDash()) return;
+        }
 
         // Charged attack: once started it plays out even if the alien ducks out of sight
         // (that is the point: get behind cover or out of the red line before it fires)
@@ -132,7 +149,7 @@ public class GeneralBoss : MonoBehaviour
             if (fireTimer <= 0f)
             {
                 Fire(to.normalized);
-                fireTimer = (Phase == 1 ? 2.2f : Phase == 2 ? 1.8f : 1.3f) * (hiTech ? 0.75f : 1f);
+                fireTimer = Overdrive ? 1f : (Phase == 1 ? 2.2f : Phase == 2 ? 1.8f : 1.3f) * (hiTech ? 0.75f : 1f);
             }
         }
         else
@@ -164,7 +181,7 @@ public class GeneralBoss : MonoBehaviour
     private SpriteRenderer telegraph, chargeGlow;
     private AudioSource chargeSound;
 
-    float ChargeCooldown => (Phase == 1 ? 8f : Phase == 2 ? 6.5f : 5f) * (hiTech ? 0.85f : 1f);
+    float ChargeCooldown => Overdrive ? 4.5f : (Phase == 1 ? 8f : Phase == 2 ? 6.5f : 5f) * (hiTech ? 0.85f : 1f);
 
     void StartCharge()
     {
@@ -238,6 +255,7 @@ public class GeneralBoss : MonoBehaviour
 
     void OnDestroy()
     {
+        if (dashLine != null) Destroy(dashLine.gameObject);
         if (telegraph != null) Destroy(telegraph.gameObject);
         if (chargeGlow != null) Destroy(chargeGlow.gameObject);
     }
@@ -249,6 +267,159 @@ public class GeneralBoss : MonoBehaviour
         if (charging <= 0f) cone.facing = VisionCone.AngleOf(alienPos - (Vector2)transform.position);   // never turns a locked shot
         if (!BaseAlarm.Active) BaseAlarm.Raise(alienPos, title + " was hit! " + BaseAlarm.Name + "!");
         else BaseAlarm.Spotted(alienPos);
+    }
+
+    // ------------------------------------------------------------------ Security Chief only
+    // OVERDRIVE (phase 2, below half health): fires every second, walks faster, charges and dashes
+    // more often, and glows red.
+    public bool Overdrive => hiTech && Phase >= 2;
+
+    // Exosuit dash: when the alien is within 7 tiles he crouches for a moment (a cyan line shows the
+    // path, locked to where the alien stood), then thrusts up to 6 tiles along it. If he runs into the
+    // alien he rams it for 2 damage and knocks it back. Walls, rubble, barricades and tables stop him,
+    // so cover works against the dash too. Every 7 s, every 3.5 s in OVERDRIVE.
+    public const int DashDamage = 2;
+    const float DashRange = 7f, DashMax = 6f, DashSpeed = 17f;
+    public int Dashes { get; private set; }
+    public int Rams { get; private set; }
+    public bool IsDashing => dashStage > 0;
+    private int dashStage;                 // 0 none, 1 wind-up, 2 thrusting
+    private float dashTimer, dashCooldown = 2.5f, ghost;
+    private Vector2 dashFrom, dashTo;
+    private bool dashHit, offRoute, slamCover;
+    private Vector2 slamPoint;
+    private SpriteRenderer dashLine;
+    float DashWindup => Overdrive ? 0.4f : 0.55f;
+
+    bool StartDash()
+    {
+        Vector2 from = transform.position;
+        Vector2 to = (Vector2)alien.transform.position - from;
+        Vector2 dir = to.normalized;
+        // run through where the alien stands (a little past it), stopping before anything solid
+        float want = Mathf.Min(DashMax, to.magnitude + 1.5f), got = 0f;
+        for (float t = 0.25f; t <= want; t += 0.25f)
+        {
+            Vector2 p = from + dir * t;
+            if (!RoadNetwork.Walkable(p) || Dart.Stops(p)) break;
+            got = t;
+        }
+        if (got < 1f) { dashCooldown = 1f; return false; }   // boxed in: try again soon
+        dashFrom = from;
+        dashTo = from + dir * got;
+        // stopped short by cover? he slams into it at the end of the dash
+        Vector2 ahead = from + dir * (got + 0.3f);
+        slamCover = got < want && Cover.At(ahead) != null;
+        slamPoint = ahead;
+        dashStage = 1;
+        dashTimer = DashWindup;
+        dashHit = false;
+        if (dashLine == null) dashLine = MakeFx("Dash Line", BeamEffect.Pixel, 29380);
+        dashLine.enabled = true;
+        if (sr != null && Mathf.Abs(dir.x) > 0.05f) sr.flipX = dir.x < 0f;
+        cone.facing = VisionCone.AngleOf(dir);
+        return true;
+    }
+
+    void UpdateDash()
+    {
+        Vector2 dir = (dashTo - dashFrom).normalized;
+        float len = Vector2.Distance(dashFrom, dashTo);
+        if (dashStage == 1)
+        {
+            // wind-up: the path flashes cyan, the boss shakes
+            dashTimer -= Time.deltaTime;
+            float t = 1f - dashTimer / DashWindup;
+            dashLine.transform.position = dashFrom + dir * len / 2f;
+            dashLine.transform.rotation = Quaternion.Euler(0f, 0f, VisionCone.AngleOf(dir));
+            dashLine.transform.localScale = new Vector3(len, 0.7f + 0.3f * t, 1f);
+            dashLine.color = new Color(0.45f, 0.95f, 1f, (Mathf.Repeat(Time.time * 12f, 1f) < 0.5f ? 0.35f : 0.18f) + 0.2f * t);
+            transform.position = dashFrom + Random.insideUnitCircle * 0.04f;
+            mark.text = "!!";
+            mark.color = new Color(0.45f, 0.95f, 1f);
+            if (dashTimer <= 0f)
+            {
+                dashStage = 2;
+                dashLine.enabled = false;
+                transform.position = dashFrom;
+                Dashes++;
+                Vector3 ear = Camera.main != null ? Camera.main.transform.position : transform.position;
+                AudioSource.PlayClipAtPoint(Synth.Whoosh(), ear, 0.6f);
+            }
+            return;
+        }
+
+        // thrust
+        transform.position = Vector2.MoveTowards(transform.position, dashTo, DashSpeed * Time.deltaTime);
+        ghost -= Time.deltaTime;
+        if (ghost <= 0f) { ghost = 0.03f; AfterImage(); }
+        if (!dashHit && alien != null && !alien.IsDead && Vector2.Distance(alien.BodyCenter, transform.position) < 0.7f + 0.25f * alien.BodySize)
+        {
+            dashHit = true;
+            if (alien.TakeDamage(DashDamage, title + " rammed the alien in his exosuit!")) Rams++;
+            Rigidbody2D rb = alien.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = dir * 9f;   // knocked back
+        }
+        if (Vector2.Distance(transform.position, dashTo) < 0.01f)
+        {
+            if (slamCover) Cover.Damage(slamPoint, DashDamage);   // crashes into the cover in his way
+            dashStage = 0;
+            offRoute = true;   // walk back to the patrol loop along the floor, not through cover
+            dashCooldown = Overdrive ? 3.5f : 7f;
+            fireTimer = Mathf.Min(fireTimer, 0.3f);   // turns and fires straight after
+        }
+    }
+
+    void CancelDash()
+    {
+        if (dashStage == 0) return;
+        dashStage = 0;
+        offRoute = true;
+        dashCooldown = 2f;
+        if (dashLine != null) dashLine.enabled = false;
+    }
+
+    // A fading cyan copy of the boss left behind during the dash
+    void AfterImage()
+    {
+        if (sr == null || sr.sprite == null) return;
+        GameObject g = new GameObject("Dash Ghost");
+        g.transform.position = transform.position;
+        g.transform.localScale = transform.localScale;
+        SpriteRenderer gs = g.AddComponent<SpriteRenderer>(); Glow.Unlit(gs);
+        gs.sprite = sr.sprite;
+        gs.flipX = sr.flipX;
+        gs.sortingOrder = sr.sortingOrder - 1;
+        g.AddComponent<FadeRing>().InitSprite(gs, new Color(0.45f, 0.95f, 1f), 0.5f);
+    }
+
+    // Once he has been hurt, the Chief keeps every guard on the map told where the alien is
+    // (a LOCKDOWN that follows it) for as long as it is within 20 tiles of him.
+    public bool CalledGuards { get; private set; }
+    private float radio;
+
+    void CallGuards()
+    {
+        if (alien == null || alien.IsDead || Health01 >= 1f) return;
+        if (!CalledGuards)
+        {
+            CalledGuards = true;
+            if (LevelManager.Instance != null) LevelManager.Instance.Flash(title + ": \"All guards to me! Take it down!\"", 2.5f);
+            radio = 0f;
+        }
+        radio -= Time.deltaTime;
+        if (radio > 0f) return;
+        radio = 1.5f;
+        if (AlienPlayer.Disguised || Vector2.Distance(alien.transform.position, transform.position) > 20f) return;
+        if (!BaseAlarm.Active) BaseAlarm.Raise(alien.transform.position, title + " calls every guard! " + BaseAlarm.Name + "!");
+        else BaseAlarm.Spotted(alien.transform.position);
+    }
+
+    void LateUpdate()
+    {
+        // OVERDRIVE glow: pulses red (after the Civilian's own hit flash, so it wins)
+        if (Overdrive && sr != null && civ.CanBeBefriended)
+            sr.color = Color.Lerp(Color.white, new Color(1f, 0.45f, 0.4f), 0.5f + 0.5f * Mathf.Sin(Time.time * 10f));
     }
 
     void Fire(Vector2 aim)
@@ -264,14 +435,41 @@ public class GeneralBoss : MonoBehaviour
         DartsFired += angles.Length;
     }
 
+    // After a dash: the way back to the patrol loop, found on the floor grid (around cover)
+    private System.Collections.Generic.List<Vector2> back;
+    private int backStep;
+
     void Walk()
     {
         if (route == null || route.Length < 2) return;
+        float speed = walkSpeed * (Overdrive ? 1.7f : 1f);
+        if (offRoute)
+        {
+            if (back == null)
+            {
+                // rejoin the loop at its nearest corner, not wherever he was heading before
+                for (int i = 0; i < route.Length; i++)
+                    if (Vector2.Distance(transform.position, route[i]) < Vector2.Distance(transform.position, route[next])) next = i;
+                back = RoadNetwork.RouteTo(transform.position, route[next]);
+                backStep = 0;
+            }
+            if (backStep < back.Count)
+            {
+                Vector2 p = back[backStep];
+                if (sr != null && Mathf.Abs(p.x - transform.position.x) > 0.01f) sr.flipX = p.x < transform.position.x;
+                cone.TurnTowards(VisionCone.AngleOf(p - (Vector2)transform.position), 300f);
+                transform.position = Vector2.MoveTowards(transform.position, p, speed * Time.deltaTime);
+                if (Vector2.Distance(transform.position, p) < 0.05f) backStep++;
+                return;
+            }
+            offRoute = false;
+            back = null;
+        }
         Vector2 target = route[next];
         if (sr != null && Mathf.Abs(target.x - transform.position.x) > 0.01f)
             sr.flipX = target.x < transform.position.x;
         cone.TurnTowards(VisionCone.AngleOf(target - (Vector2)transform.position), 200f);
-        transform.position = Vector2.MoveTowards(transform.position, target, walkSpeed * Time.deltaTime);
+        transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
         if (Vector2.Distance(transform.position, target) < 0.05f)
         {
             if (next + dir < 0 || next + dir >= route.Length) dir = -dir;
@@ -287,7 +485,8 @@ public class GeneralBoss : MonoBehaviour
         float k = Hud.Scale, u = Hud.Unit;
         float w = 360f * k, h = 6 * u;
         float x = (Screen.width - w) / 2f, y = 100f * k;   // below the tip bubble
-        Hud.Text(new Rect(x, y - 22f * k, w, 20f * k), title + (Phase > 1 ? "  (phase " + Phase + ")" : ""), 13, new Color(1f, 0.75f, 0.6f));
+        string label = title + (Overdrive ? "  OVERDRIVE" : Phase > 1 ? "  (phase " + Phase + ")" : "");
+        Hud.Text(new Rect(x, y - 22f * k, w, 20f * k), label, 13, Overdrive ? new Color(1f, 0.45f, 0.4f) : new Color(1f, 0.75f, 0.6f));
         Hud.Panel(new Rect(x, y, w, h), new Color(0.12f, 0.06f, 0.06f, 0.9f));
         float fill = (w - 2 * u) * Health01;
         Hud.Fill(new Rect(x + u, y + u, Mathf.Round(fill / u) * u, h - 2 * u), new Color(0.9f, 0.25f, 0.2f));
@@ -346,7 +545,13 @@ public class Dart : MonoBehaviour
     {
         life -= Time.deltaTime;
         transform.position += (Vector3)(velocity * Time.deltaTime);
-        if (life <= 0f || Stops(transform.position)) { Destroy(gameObject); return; }   // off the map, or hit a building or wall
+        if (life <= 0f) { Destroy(gameObject); return; }
+        if (Stops(transform.position))   // off the map, or hit a building, wall or cover (which it chips)
+        {
+            Cover.Damage(transform.position, 1);
+            Destroy(gameObject);
+            return;
+        }
 
         if (alien != null && Vector2.Distance(alien.transform.position, transform.position) < 0.45f)
         {
@@ -428,6 +633,7 @@ public class ChargedShot : MonoBehaviour
         if (life <= 0f || Dart.Stops(transform.position))
         {
             Blocked++;
+            if (life > 0f) Cover.Damage(transform.position, GeneralBoss.ChargeDamage);   // smashes into cover
             Puff(1.4f, 0.8f);      // bursts against the cover
             Destroy(gameObject);
             return;
@@ -459,12 +665,15 @@ public class FadeRing : MonoBehaviour
     private SpriteRenderer r;
     private Color c;
     private float size, alpha, t;
+    private bool keepScale;
     public void Init(SpriteRenderer sr, Color color, float s, float a) { r = sr; c = color; size = s; alpha = a; }
+    // Fade a sprite out in place (no growing): the bosses' dash after-images
+    public void InitSprite(SpriteRenderer sr, Color color, float a) { r = sr; c = color; alpha = a; keepScale = true; }
     void Update()
     {
         t += Time.deltaTime * 3f;
         if (t >= 1f) { Destroy(gameObject); return; }
-        transform.localScale = Vector3.one * Mathf.Lerp(size * 0.4f, size, t);
+        if (!keepScale) transform.localScale = Vector3.one * Mathf.Lerp(size * 0.4f, size, t);
         c.a = alpha * (1f - t);
         r.color = c;
     }
