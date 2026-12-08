@@ -92,7 +92,11 @@ public class LevelManager : MonoBehaviour
         PartyScene.Go(next);
     }
 
-    void Start() { alien = FindFirstObjectByType<AlienPlayer>(); }
+    void Start()
+    {
+        alien = FindFirstObjectByType<AlienPlayer>();
+        Cover.Setup();   // rubble, barricades and tipped tables can be shot apart
+    }
 
     public void PersonBefriended()
     {

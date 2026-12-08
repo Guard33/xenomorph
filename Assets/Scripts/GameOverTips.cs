@@ -50,6 +50,8 @@ public static class GameOverTips
         {
             if (reason.Contains("charged"))
                 Add("A red line shows where the boss's charged shot goes. Step out of it or hide behind cover.");
+            if (reason.Contains("rammed"))
+                Add("When the Chief crouches and a cyan band appears, step sideways. His dash rams for 2 hearts.");
             if (reason.Contains("General") || reason.Contains("Chief"))
                 Add("Beam the boss from behind cover, then press Q to dash away when he fires.");
             if (Has("psi_shield")) Add("Psi Shield (K) soaks 3 hearts of damage for 10 seconds, then shatters. Turn it on before you get close.");
