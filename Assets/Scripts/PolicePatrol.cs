@@ -217,6 +217,25 @@ public class PolicePatrol : MonoBehaviour
         transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
     }
 
+    // Hit by the alien's beam: face it and react straight away. Soldiers and lab security raise the
+    // alarm (every guard hunts the alien), police blow the whistle. A jammed guard (EMP) can't.
+    public void Alerted(Vector2 alienPos)
+    {
+        if (!civ.CanBeBefriended || jammed > 0f || cone == null) return;
+        Vector2 to = alienPos - (Vector2)transform.position;
+        cone.facing = VisionCone.AngleOf(to);
+        if (sr != null && Mathf.Abs(to.x) > 0.05f) sr.flipX = to.x < 0f;
+        warning = Mathf.Max(warning, warningTime);   // no stare: they already know
+        if (military)
+        {
+            string who = hiTech ? "A security guard" : "A soldier";
+            if (!BaseAlarm.Active) BaseAlarm.Raise(alienPos, who + " was hit and saw the alien! " + BaseAlarm.Name + "!");
+            else BaseAlarm.Spotted(alienPos);
+            fireTimer = Mathf.Min(fireTimer, 0.35f);   // shoots back quickly
+        }
+        else if (cooldown <= 0f) BlowWhistle();
+    }
+
     public void BlowWhistle()
     {
         warning = 0f;

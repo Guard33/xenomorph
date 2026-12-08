@@ -242,6 +242,15 @@ public class GeneralBoss : MonoBehaviour
         if (chargeGlow != null) Destroy(chargeGlow.gameObject);
     }
 
+    // Hit by the alien's beam: the boss turns to face it and the whole base is on alert
+    public void Alerted(Vector2 alienPos)
+    {
+        if (!civ.CanBeBefriended || jammed > 0f || cone == null) return;
+        if (charging <= 0f) cone.facing = VisionCone.AngleOf(alienPos - (Vector2)transform.position);   // never turns a locked shot
+        if (!BaseAlarm.Active) BaseAlarm.Raise(alienPos, title + " was hit! " + BaseAlarm.Name + "!");
+        else BaseAlarm.Spotted(alienPos);
+    }
+
     void Fire(Vector2 aim)
     {
         float speed = 4.5f + Phase * 0.7f + (hiTech ? 1.5f : 0f);
