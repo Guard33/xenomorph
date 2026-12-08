@@ -54,7 +54,8 @@ To play: open `Assets/Scenes/StartScreen.unity`, press Play, then Enter. **Stage
 - **Soldiers and sentries** carry tranquilliser rifles: 1 damage per dart and a short slow. The alien can be defeated in Levels 2 and 3.
 - Spotting the alien raises the **BASE ALARM** for every guard on the map: soldiers leave their routes and hunt the last place the alien was seen, sentries look that way, searchlights sweep faster, and staff near the alien run. It ends 12 s after the alien was last seen.
 - **Watchtowers**: the searchlight raises the alarm if the alien stays in its beam for a moment, then locks on (red) and follows it.
-- Police (town) still blow a whistle instead of shooting. Disguise fools everyone; Psi Shield blocks darts.
+- **A guard who is hit and still standing reacts at once**, even if the alien snuck up from behind: they turn to face it, soldiers, sentries, lab security and the bosses raise the alarm (LOCKDOWN in the lab) and shoot back quickly, police blow the whistle and town lookouts ring their alarm. An EMP-jammed guard can't.
+- Police (town) still blow a whistle instead of shooting. Disguise fools everyone; Psi Shield soaks darts (up to 3 hearts).
 
 ## Level 3: Fort Maple Command (mini boss)
 
