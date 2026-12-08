@@ -295,7 +295,21 @@ public class Civilian : MonoBehaviour
         }
         hitFlash = 0.15f;
         UpdatePips();
+        AlertGuard();
         return false;
+    }
+
+    // A guard who takes a hit (and is still standing) knows exactly where the alien is:
+    // they turn to face it and react at once (alarm, whistle), even if they never saw it coming.
+    void AlertGuard()
+    {
+        Vector2 at = alien != null ? (Vector2)alien.position : (Vector2)transform.position;
+        PolicePatrol patrol = GetComponent<PolicePatrol>();
+        if (patrol != null) patrol.Alerted(at);
+        TownLookout lookout = GetComponent<TownLookout>();
+        if (lookout != null) lookout.Alerted(at);
+        GeneralBoss boss = GetComponent<GeneralBoss>();
+        if (boss != null) boss.Alerted(at);
     }
 
     public int HitsLeft => Mathf.Max(0, toughness - hits);

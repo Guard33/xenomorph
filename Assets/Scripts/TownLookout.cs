@@ -135,6 +135,22 @@ public class TownLookout : MonoBehaviour
                    : hiTech ? new Color(0.55f, 0.9f, 1f, 0.13f) : new Color(1f, 0.95f, 0.65f, 0.12f);
     }
 
+    // Hit by the alien's beam: a sentry turns to it and raises the base alarm; a town lookout
+    // rings their alarm (if it isn't cooling down). A jammed sentry (EMP) can't.
+    public void Alerted(Vector2 alienPos)
+    {
+        if (!civ.CanBeBefriended || jammed > 0f) return;
+        if (military)
+        {
+            if (cone != null) cone.facing = VisionCone.AngleOf(alienPos - (Vector2)transform.position);
+            warning = Mathf.Max(warning, 0.7f);
+            fireTimer = Mathf.Min(fireTimer, 0.35f);
+            if (!BaseAlarm.Active) { AlarmsRung++; BaseAlarm.Raise(alienPos, (hiTech ? "A security guard" : "A sentry") + " was hit and saw the alien! " + BaseAlarm.Name + "!"); if (gasp != null) gasp.Play(); }
+            else BaseAlarm.Spotted(alienPos);
+        }
+        else if (cooldown <= 0f) RingAlarm();
+    }
+
     public void RingAlarm()
     {
         warning = 0f;
