@@ -224,7 +224,9 @@ public class AlienPlayer : MonoBehaviour
             if (shieldBubble != null)
             {
                 // blinks during the last second so the player knows it is about to drop
-                float a = shieldTimer < 1f && Mathf.Repeat(shieldTimer * 8f, 1f) < 0.5f ? 0.15f : 0.45f;
+                // fainter as it takes hits; blinks during the last second
+                float a = shieldTimer < 1f && Mathf.Repeat(shieldTimer * 8f, 1f) < 0.5f ? 0.15f : 0.2f + 0.08f * ShieldHp;
+                if (shieldFlash > 0f) { shieldFlash -= Time.deltaTime; a = 0.8f; }
                 shieldBubble.color = new Color(0.75f, 0.5f, 1f, shieldTimer > 0f ? a : 0f);
             }
         }
@@ -551,11 +553,17 @@ public class AlienPlayer : MonoBehaviour
         Puff(new Color(0.75f, 0.85f, 0.6f, 0.5f));
     }
 
-    // K option: Psi Shield (new) - a psionic field that blocks all damage for 10 seconds
-    // and gives every other skill +1 damage while it is up (20 s cooldown)
+    // K option: Psi Shield (new) - a psionic field that lasts 10 seconds and gives every other skill
+    // +1 damage while it is up (20 s cooldown). It soaks up to 3 hearts of damage, then shatters:
+    // the hit that breaks it is still fully blocked, the next one gets through.
+    public const int ShieldMaxHp = 3;
+    public int ShieldHp { get; private set; }
+    private float shieldFlash;
+
     public void RaiseShield()
     {
         shieldTimer = ShieldSeconds;
+        ShieldHp = ShieldMaxHp;
         if (shieldBubble == null)
         {
             GameObject b = new GameObject("Psi Shield");
@@ -568,6 +576,19 @@ public class AlienPlayer : MonoBehaviour
         shieldBubble.transform.localPosition = bodyOffset;
         shieldBubble.transform.localScale = Vector3.one * 1.5f * BodySize / Mathf.Max(0.01f, transform.localScale.x);
         shieldBubble.color = new Color(0.75f, 0.5f, 1f, 0.45f);
+    }
+
+    // A hit lands on the shield: it flashes, and shatters once it has soaked 3 hearts
+    void ShieldTakes(int amount)
+    {
+        ShieldHp -= amount;
+        shieldFlash = 0.12f;
+        if (ShieldHp > 0) return;
+        ShieldHp = 0;
+        shieldTimer = 0f;
+        if (shieldBubble != null) shieldBubble.color = Color.clear;
+        Puff(new Color(0.75f, 0.5f, 1f, 0.8f));
+        if (LevelManager.Instance != null) LevelManager.Instance.Flash("Psi Shield shattered!", 1.2f);
     }
 
     void Puff(Color c)
@@ -595,13 +616,15 @@ public class AlienPlayer : MonoBehaviour
         return hit;
     }
 
-    // J option: Wide Wave (Danesh) - 3 beams in a 40 degree fan, each hits the first person it touches
+    // J option: Wide Wave (Danesh) - 3 beams in a 40 degree fan, each hits the first person it touches.
+    // It is for crowds: one press hits each person only once, even if two or three beams touch them
+    // (up close they would otherwise all land on the same guard or boss and triple the damage).
     public int FireWideWave()
     {
         if (beamAudio != null) beamAudio.Play();
         Vector2 origin = BodyCenter;
         float width = beamWidth * BeamScale;
-        int hits = 0;
+        var struck = new System.Collections.Generic.HashSet<Civilian>();
         foreach (float angle in new[] { -20f, 0f, 20f })
         {
             Vector2 dir = Quaternion.Euler(0f, 0f, angle) * Facing;
@@ -609,9 +632,9 @@ public class AlienPlayer : MonoBehaviour
             BeamEffect.Spawn(origin, dir, range, width * 0.6f, new Color(0.96f, 0.5f, 0.75f, 0.85f));
             SecurityCamera.FryInLine(origin, dir, range, width * 0.6f);
             Civilian c = FirstInLine(origin, dir, range, width * 0.7f);
-            if (c != null) { c.Hit(1 + PowerBonus); hits++; }
+            if (c != null && struck.Add(c)) c.Hit(1 + PowerBonus);
         }
-        return hits;
+        return struck.Count;
     }
 
     // J option: Calm Hum (Danesh) - everyone within 3 tiles stops panicking for 4 seconds.
@@ -663,7 +686,7 @@ public class AlienPlayer : MonoBehaviour
     public bool TakeDamage(int amount, string reason = null)
     {
         if (IsDead || amount <= 0) return false;
-        if (Shielded) return false;
+        if (Shielded) { ShieldTakes(amount); return false; }
         bool canDie = LevelManager.Instance == null || LevelManager.Instance.alienCanDie;
         Hp = Mathf.Max(canDie ? 0 : 1, Hp - amount);
         hurtFlash = 0.2f;

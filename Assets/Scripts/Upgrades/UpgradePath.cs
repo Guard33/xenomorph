@@ -52,7 +52,7 @@ public static class UpgradePath
             {
                 new Option { id = "long_beam", name = "Long Beam", line1 = "2 hits, 2x range", line2 = "through people", icon = "long_beam", brainPath = true },
                 new Option { id = "disguise", name = "Disguise", line1 = "Look human", line2 = "for 5 seconds", icon = "disguise", brainPath = false },
-                new Option { id = "psi_shield", name = "Psi Shield", line1 = "10 s: no damage,", line2 = "+1 to all skills", icon = "psi_shield", brainPath = true },
+                new Option { id = "psi_shield", name = "Psi Shield", line1 = "Soaks 3 hearts,", line2 = "+1 to all skills", icon = "psi_shield", brainPath = true },
                 new Option { id = "blink", name = "Blink", line1 = "Teleport 4 tiles", line2 = "dodge darts", icon = "blink", brainPath = false },
             },
         },
