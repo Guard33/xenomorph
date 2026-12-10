@@ -1,6 +1,7 @@
 ART CREDITS (put these in the game credits)
 
-All assets were found or made by Talia (team member).
+All art and sound effects were found or made by Talia (team member).
+The Level 1 soundtrack was made by Jory (team member).
 
 - Tiny Tile Town by Aleksandr Makarov (@IknowKingRabbit)
   Free to use and change. The license asks that he is credited in the game credits,
@@ -55,6 +56,10 @@ Art/Audio (found by Talia, from her talia-level1-audio branch):
   floraphonic-teenage-girl-says-yay.mp3  - a person is befriended (alternates)
   freesound_alarm 1.wav, ...-gasp-7063.mp3 - a lookout/sentry rings the alarm
   The Level Builder hooks the sounds up for every level.
+
+MUSIC
+  Resources/Music/level1.wav - "Quiet Farm Town", the Level 1 soundtrack (68.6 s loop). Made by Jory.
+  LevelMusic.cs plays Resources/Music/level<N> on a loop in level N, if that file exists.
 
 SOUND CREDITS
 All from Pixabay (https://pixabay.com/sound-effects/), under the Pixabay Content License:
