@@ -96,6 +96,7 @@ public class LevelManager : MonoBehaviour
     {
         alien = FindFirstObjectByType<AlienPlayer>();
         Cover.Setup();   // rubble, barricades and tipped tables can be shot apart
+        LevelMusic.Play(LevelNumber);   // the level's soundtrack, if it has one (Resources/Music)
     }
 
     public void PersonBefriended()

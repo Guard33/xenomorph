@@ -95,20 +95,21 @@ Tools/        Python scripts for the Level 2 layout and art
 |---|---|
 | Hemanth ([@Guard33](https://github.com/Guard33)) | Project lead, repo and tooling, Level 1 rework, Level 2, AI and pathfinding, pixel UI |
 | Danesh ([@daneshelahi](https://github.com/daneshelahi)) | Original Level 1 map and builder, start / game over screens, mini map, upgrade path and Evolve screen, aim arrow, scoreboard, star rating and combos |
-| Jory ([@JustDory](https://github.com/JustDory)) | Progression and difficulty design ([Docs/Progression.md](Docs/Progression.md)) |
+| Jory ([@JustDory](https://github.com/JustDory)) | Progression and difficulty design ([Docs/Progression.md](Docs/Progression.md)), Level 1 soundtrack ("Quiet Farm Town") |
 | Talia ([@Talia123456789](https://github.com/Talia123456789)) | All of the game's assets: found the art packs and the alien, made the military base sprites, the intro cutscene and the alien mother |
 
 Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 
-All assets were found or made by **Talia**.
+All art and sound effects were found or made by **Talia**. The Level 1 soundtrack was made by **Jory**.
 
 - **Tiny Tile Town** by Aleksandr Makarov ([@IknowKingRabbit](https://twitter.com/IknowKingRabbit)): town tiles, buildings and props. Only the pieces used in the game are included; the asset pack itself is not redistributed here.
 - **Town Folk Sprites** by freezepops (CC0).
 - **Military sprites** made by Talia.
 - **Alien sprite** found by Talia.
 - **Sound effects** from [Pixabay](https://pixabay.com/sound-effects/) (Pixabay Content License), found by Talia: [lasergun](https://pixabay.com/sound-effects/film-special-effects-lasergun-35817/), [footsteps in mud](https://pixabay.com/sound-effects/household-footsteps-mud-68694/), ["wow"](https://pixabay.com/sound-effects/people-056022-quotwowquot-43887/), ["yay"](https://pixabay.com/sound-effects/film-special-effects-teenage-girl-says-yay-185316/), [gasp](https://pixabay.com/sound-effects/people-gasp-7063/), [facility siren](https://pixabay.com/sound-effects/city-facility-siren-loopable-100687/), [mouse click](https://pixabay.com/sound-effects/film-special-effects-mouse-click-351398/), [level up](https://pixabay.com/sound-effects/film-special-effects-level-up-191997/).
+- **Level 1 music:** "Quiet Farm Town" by Jory, looping in the background of Level 1 (`Assets/Resources/Music/level1.wav`).
 - **Made in code:** the alien mother's voice, the party music and the dash whoosh (`Assets/Scripts/Synth.cs`).
 
 Full list: [Assets/Art/Credits.txt](Assets/Art/Credits.txt).
